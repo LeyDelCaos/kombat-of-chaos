@@ -22,7 +22,7 @@
 (() => {
   'use strict';
   const S = window.KombatSprites, A = window.KombatAudio;
-  const VERSION = '0.0';  // shown on the title screen
+  const VERSION = '1.0';  // shown on the title screen
   const W = 384, H = 224, FLOOR = 200, STAGE = 640;
   const cv = document.getElementById('kombat');
   const g = cv.getContext('2d');

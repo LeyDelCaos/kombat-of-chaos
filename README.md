@@ -7,6 +7,8 @@ On the band's site it is a secret: the Konami code (↑ ↑ ↓ ↓ ← → ← 
 seven quick taps on the footer logo, opens the game in the page's language. Search engines
 are asked to skip it.
 
+Version 1.0.
+
 ## The game
 
 - **Fighters:** Misael (voice), Christian and Daniel (guitars), Eduardo (bass) and Nikolas
