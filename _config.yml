@@ -1,0 +1,39 @@
+#
+# Copyright (C) 2006 - 2026 Ley del Caos
+# Copyright (C) 2017 - 2026 Deivid Ignacio Parra (Deivid21)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# Kombat of Chaos: the hidden arcade fighting game of Ley del Caos, built by GitHub Pages
+# with Jekyll, with the same layout of sources as the band's site.
+title: Kombat of Chaos
+url: https://leydelcaos.github.io
+baseurl: /kombat-of-chaos
+# The band's site, where "Back to the site" goes (plus the page's language prefix)
+home: https://leydelcaos.github.io
+
+# ── Languages ────────────────────────────────────────
+# One page per language: English at /, Spanish at /es/, Portuguese (Brazil) at /pt/.
+# Each language has its prefix in _data/languages.yml, its text in _data/i18n/<code>.yml and
+# its page in _pages/lang/<code>/ (English, the default, in _pages/). To add a language:
+#   1. Add it to the list below and to _data/languages.yml.
+#   2. Copy _data/i18n/pt.yml to _data/i18n/<code>.yml and translate it.
+#   3. Copy _pages/lang/pt/ to _pages/lang/<code>/ and set its lang and permalink.
+languages: [en, es, pt]
+default_lang: en
+
+# The pages live in _pages/ (each one sets its own permalink)
+include:
+  - _pages
+exclude: [README.md, LICENSE]

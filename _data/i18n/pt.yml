@@ -1,0 +1,67 @@
+#
+# Copyright (C) 2006 - 2026 Ley del Caos
+# Copyright (C) 2017 - 2026 Deivid Ignacio Parra (Deivid21)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# The game's text in this language: the page's title and description, then its screens
+page:
+  title: Kombat of Chaos
+  description: Um segredo.
+
+# The screens' text, drawn in capitals by the game's pixel font
+screens:
+  of_chaos: 'of Chaos'
+  insert_coin: 'Insira uma ficha'
+  press_start: 'Aperte start'
+  one_player: '1 jogador'
+  two_players: '2 jogadores'
+  how_to_play: 'Como jogar'
+  exit: 'Voltar ao site'
+  select: 'Escolha seu lutador'
+  your_destiny: 'Seu destino'
+  round: 'Round'
+  fight: 'Lutem!'
+  ko: 'K.O.'
+  time: 'Tempo'
+  wins: 'vence'
+  perfect: 'Caos total'
+  finish_it: 'Acabe com ele!'
+  finisher: 'Caos final'
+  finisher_hint: 'Baixo + especial'
+  continue: 'Continuar?'
+  game_over: 'Fim de jogo'
+  congrats: 'O caos é seu'
+  unlocked: 'Lutador secreto liberado: Deivid21'
+  locked: 'Um lutador secreto espera'
+  role_voice: 'Voz'
+  role_guitar: 'Guitarra'
+  role_bass: 'Baixo'
+  role_drums: 'Bateria'
+  role_light: 'Luzes'
+  role_boss: 'O fim'
+  howto:
+    - 'J1: W A S D MOVER · J SOCO · K CHUTE'
+    - 'L DEFESA · I ESPECIAL · ENTER START'
+    - 'J2: SETAS · TECLADO NUMÉRICO 1 2 3 5'
+    - 'BAIXO + SOCO: GANCHO'
+    - 'BAIXO + CHUTE: RASTEIRA'
+    - 'BAIXO + DEFESA: DEFESA BAIXA'
+    - 'NO FINAL: BAIXO + ESPECIAL = CAOS FINAL'
+    - 'M: SOM · ESC: VOLTAR AO SITE'
+    - 'HOMENAGEM DE FÃS. MORTAL KOMBAT É MARCA DA WARNER BROS.'
+  ending:
+    - 'EL CAOS CAIU.'
+    - 'LEY DEL CAOS SEGUE DE PÉ.'
+    - 'OBRIGADO POR JOGAR.'

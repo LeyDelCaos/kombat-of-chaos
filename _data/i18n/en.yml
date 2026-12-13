@@ -1,0 +1,67 @@
+#
+# Copyright (C) 2006 - 2026 Ley del Caos
+# Copyright (C) 2017 - 2026 Deivid Ignacio Parra (Deivid21)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# The game's text in this language: the page's title and description, then its screens
+page:
+  title: Kombat of Chaos
+  description: A secret.
+
+# The screens' text, drawn in capitals by the game's pixel font
+screens:
+  of_chaos: 'of Chaos'
+  insert_coin: 'Insert coin'
+  press_start: 'Press start'
+  one_player: '1 player'
+  two_players: '2 players'
+  how_to_play: 'How to play'
+  exit: 'Back to the site'
+  select: 'Choose your fighter'
+  your_destiny: 'Your destiny'
+  round: 'Round'
+  fight: 'Fight!'
+  ko: 'K.O.'
+  time: 'Time'
+  wins: 'wins'
+  perfect: 'Total chaos'
+  finish_it: 'End it!'
+  finisher: 'Caos final'
+  finisher_hint: 'Down + special'
+  continue: 'Continue?'
+  game_over: 'Game over'
+  congrats: 'Chaos is yours'
+  unlocked: 'Secret fighter unlocked: Deivid21'
+  locked: 'A secret fighter is waiting'
+  role_voice: 'Voice'
+  role_guitar: 'Guitar'
+  role_bass: 'Bass'
+  role_drums: 'Drums'
+  role_light: 'Lights'
+  role_boss: 'The end'
+  howto:
+    - 'P1: W A S D MOVE · J PUNCH · K KICK'
+    - 'L BLOCK · I SPECIAL · ENTER START'
+    - 'P2: ARROWS · NUMPAD 1 2 3 5'
+    - 'DOWN + PUNCH: UPPERCUT'
+    - 'DOWN + KICK: LOW KICK'
+    - 'DOWN + BLOCK: LOW BLOCK'
+    - 'AT THE END: DOWN + SPECIAL = CAOS FINAL'
+    - 'M: SOUND · ESC: BACK TO THE SITE'
+    - 'FAN HOMAGE. MORTAL KOMBAT IS A WARNER BROS. TRADEMARK'
+  ending:
+    - 'EL CAOS HAS FALLEN.'
+    - 'LEY DEL CAOS STANDS.'
+    - 'THANK YOU FOR PLAYING.'
