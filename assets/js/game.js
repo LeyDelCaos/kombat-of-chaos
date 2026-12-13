@@ -614,18 +614,46 @@
     drawStage(64, frameTime); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H);
     fireText('KOMBAT', W / 2, 30, 3);
     text('V' + VERSION, W - 6, 212, '#555', 1, 'right', null);
-    const items = [tx('one_player', '1 player'), tx('two_players', '2 players'), tx('how_to_play', 'How to play'), tx('exit', 'Exit')];
-    items.forEach((it, i) => text((menu === i ? '> ' : '  ') + it, W / 2 - 60, 90 + i * 22, menu === i ? '#ffd23a' : '#ccc', 2));
+    // "Install app" shows only where the browser offers it (or on an iPhone or iPad, which explain how)
+    const keys = ['one', 'two', 'howto', ...(canInstall() ? ['install'] : []), 'exit'];
+    const label = { one: tx('one_player', '1 player'), two: tx('two_players', '2 players'), howto: tx('how_to_play', 'How to play'), install: tx('install', 'Install app'), exit: tx('exit', 'Exit') };
+    const items = keys.map(k => label[k]);
+    items.forEach((it, i) => text((menu === i ? '> ' : '  ') + it, W / 2 - 60, 84 + i * 22, menu === i ? '#ffd23a' : '#ccc', 2));
     if (any('down')) { menu = (menu + 1) % items.length; A.play('move'); }
     if (any('up')) { menu = (menu + items.length - 1) % items.length; A.play('move'); }
     if (any('start') || any('punch')) {
       A.play('select');
-      if (menu === 0) { two = false; picked = [false, true]; go('select'); }
-      else if (menu === 1) { two = true; picked = [false, false]; go('select'); }
-      else if (menu === 2) go('howto');
+      const k = keys[menu];
+      if (k === 'one') { two = false; picked = [false, true]; go('select'); }
+      else if (k === 'two') { two = true; picked = [false, false]; go('select'); }
+      else if (k === 'howto') go('howto');
+      else if (k === 'install') install();
       else leave();
     }
   }
+  // ── Install as an app ─────────────────────────────────
+  // The game is a web app (manifest.webmanifest and sw.js): installed, it opens full screen
+  // with its own icon and works offline. Chrome, Edge and Android offer it through
+  // beforeinstallprompt; on an iPhone or iPad it is Share › Add to Home Screen.
+  let installPrompt = null;
+  const standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+  addEventListener('appinstalled', () => { installPrompt = null; });
+  const canInstall = () => !standalone() && (!!installPrompt || apple);
+  function install() {
+    if (installPrompt) { installPrompt.prompt(); installPrompt.userChoice.finally(() => { installPrompt = null; menu = 0; }); }
+    else go('installhelp');
+  }
+  function installHelp() {
+    g.fillStyle = '#0a0404'; g.fillRect(0, 0, W, H);
+    fireText(tx('install', 'Install app'), W / 2, 20, 2);
+    (T.install_apple || ['TAP SHARE', 'THEN ADD TO HOME SCREEN']).forEach((l, i) => text(l, W / 2, 80 + i * 22, i ? '#ddd' : '#ffd23a', 1, 'center'));
+    if (frameTime % 60 < 40) text(tx('press_start', 'Press start'), W / 2, 196, '#fff', 1, 'center');
+    if (sceneT > 20 && (any('start') || any('punch') || any('kick'))) go('mode');
+  }
+  if ('serviceWorker' in navigator && document.body.dataset.sw) navigator.serviceWorker.register(document.body.dataset.sw).catch(() => {});
+
   function howto() {
     g.fillStyle = '#0a0404'; g.fillRect(0, 0, W, H);
     fireText(tx('how_to_play', 'How to play'), W / 2, 12, 2);
@@ -741,7 +769,7 @@
   }
 
   // ── Loop ──────────────────────────────────────────────
-  const SCENES = { title, mode: modeMenu, howto, select, ladder: ladderScreen, vs: vsScreen, continue: continueScreen, gameover: gameOver, ending };
+  const SCENES = { title, mode: modeMenu, howto, installhelp: installHelp, select, ladder: ladderScreen, vs: vsScreen, continue: continueScreen, gameover: gameOver, ending };
   let last = 0, acc = 0;
   function loop(now) {
     acc += Math.min(100, now - (last || now)); last = now;

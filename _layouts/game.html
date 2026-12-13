@@ -16,7 +16,8 @@
 {%- endcomment -%}
 {%- comment -%}
   The game's page: the canvas, the touch pad for phones, and the screens' text in this
-  language. Search engines are asked to skip it: it is a secret of the band's site, reached
+  language. It installs as an app (manifest.webmanifest, sw.js) and then works offline.
+  Search engines are asked to skip it: it is a secret of the band's site, reached
   there with the Konami code or seven taps on the footer logo.
 {%- endcomment -%}
 {%- assign lang = page.lang | default: site.default_lang -%}
@@ -33,11 +34,16 @@
   <meta name="theme-color" content="#000000">
   <title>{{ text.page.title }}</title>
   <meta name="description" content="{{ text.page.description }}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Kombat of Chaos">
+  <link rel="manifest" href="{{ prefix | append: '/manifest.webmanifest' | relative_url }}">
   <link rel="icon" href="{{ '/assets/img/favicon.png' | relative_url }}" type="image/png">
   <link rel="apple-touch-icon" href="{{ '/assets/img/apple-touch-icon.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/kombat.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
-<body class="kombat-page" data-home="{{ site.home }}{{ prefix }}/" data-logo="{{ '/assets/img/logo.webp' | relative_url }}" data-photos="{{ '/assets/img/portraits/' | relative_url }}">
+<body class="kombat-page" data-home="{{ site.home }}{{ prefix }}/" data-logo="{{ '/assets/img/logo.webp' | relative_url }}" data-photos="{{ '/assets/img/portraits/' | relative_url }}" data-sw="{{ '/sw.js' | relative_url }}">
   <main class="kombat-cabinet">
     <canvas id="kombat" width="384" height="224" aria-label="{{ text.page.title }}"></canvas>
   </main>

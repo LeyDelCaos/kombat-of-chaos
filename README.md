@@ -21,6 +21,12 @@ Version 1.0.
 - **Sound:** made in the browser with the Web Audio API, with no files. M mutes.
 - **Languages:** English (`/`), Spanish (`/es/`) and Portuguese (`/pt/`).
 
+## Install it as an app
+
+The game is a web app: installed, it opens full screen with its own icon and works offline.
+Where the browser offers it (Chrome, Edge, Android), the game's menu shows **Install app**;
+on an iPhone or iPad it explains how: in Safari, Share › Add to Home Screen.
+
 ## Controls
 
 | | Player 1 | Player 2 |
@@ -40,13 +46,17 @@ Plain JavaScript and canvas, no libraries, built by GitHub Pages with Jekyll.
 _config.yml                  site settings, the languages, and the band's site for "Back to the site"
 _data/languages.yml          the languages and their prefixes
 _data/i18n/<lang>.yml        the page's title and the screens' text, per language
+_includes/manifest.json      the web app manifest, per language
 _layouts/game.html           the page: canvas, touch pad, text, scripts
 _pages/index.html            the game in English, at /
 _pages/lang/<lang>/          the game in each other language (es → /es/, pt → /pt/)
+_pages/manifest.webmanifest  the app manifest in English (and in each lang/ folder)
+_pages/sw.js                 the service worker: keeps the game in a cache to play offline
 assets/js/sprites.js         the fighters: one skeleton, posed by angles, drawn as pixel art
 assets/js/audio.js           sounds and the chiptune music (Web Audio API)
 assets/js/game.js            the game: input, fighting, the computer opponent, screens
 assets/css/kombat.css        the cabinet screen, CRT scanlines and the touch pad
+assets/img/icons/            the app's icons
 assets/img/portraits/        the members' portraits for the select screen
 ```
 The version is `VERSION` at the top of `assets/js/game.js`. `_config.yml` explains how to add

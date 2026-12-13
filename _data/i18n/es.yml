@@ -18,6 +18,8 @@
 # The game's text in this language: the page's title and description, then its screens
 page:
   title: Kombat of Chaos
+  # The installed app's description (manifest.webmanifest)
+  app: 'El juego de pelea arcade escondido de Ley del Caos.'
   description: Un secreto.
 
 # The screens' text, drawn in capitals by the game's pixel font
@@ -51,6 +53,12 @@ screens:
   role_drums: 'Batería'
   role_light: 'Luces'
   role_boss: 'El fin'
+  install: 'Instalar app'
+  install_apple:
+    - 'EN IPHONE O IPAD, EN SAFARI:'
+    - 'TOCA COMPARTIR'
+    - 'Y LUEGO AGREGAR A INICIO'
+    - 'SE ABRE A PANTALLA COMPLETA, INCLUSO SIN CONEXIÓN'
   howto:
     - 'J1: W A S D MOVER · J GOLPE · K PATADA'
     - 'L BLOQUEO · I ESPECIAL · ENTER START'
