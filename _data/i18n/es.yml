@@ -22,6 +22,12 @@ page:
   app: 'El juego de pelea arcade escondido de Ley del Caos.'
   description: Un secreto.
 
+
+# The pop-up on a phone held upright
+rotate:
+  title: 'Gira tu teléfono'
+  text: 'Se juega mejor en horizontal'
+  ok: 'Seguir así'
 # The screens' text, drawn in capitals by the game's pixel font
 screens:
   of_chaos: 'of Chaos'

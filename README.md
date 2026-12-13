@@ -36,7 +36,8 @@ on an iPhone or iPad it explains how: in Safari, Share › Add to Home Screen.
 | Start | Enter | Numpad Enter |
 
 Down + punch is an uppercut, down + kick a low kick, down + block a low block. Phones get a
-touch pad, and any gamepad works. Esc goes back to the band's site.
+touch pad, and any gamepad works. On a phone held upright, a pop-up suggests turning it
+sideways. Esc goes back to the band's site.
 
 ## Structure
 
@@ -55,7 +56,7 @@ _pages/sw.js                 the service worker: keeps the game in a cache to pl
 assets/js/sprites.js         the fighters: one skeleton, posed by angles, drawn as pixel art
 assets/js/audio.js           sounds and the chiptune music (Web Audio API)
 assets/js/game.js            the game: input, fighting, the computer opponent, screens
-assets/css/kombat.css        the cabinet screen, CRT scanlines and the touch pad
+assets/css/kombat.css        the cabinet screen, CRT scanlines, the touch pad and the turn-your-phone pop-up
 assets/img/icons/            the app's icons
 assets/img/portraits/        the members' portraits for the select screen
 ```

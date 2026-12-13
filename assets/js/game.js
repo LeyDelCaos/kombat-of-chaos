@@ -103,6 +103,12 @@
     b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
   });
   cv.addEventListener('pointerdown', () => { A.wake(); if (scene === 'title') touch.tapStart = true; });
+  // "Keep it like this" on the turn-your-phone pop-up: no more asking during this visit
+  try { if (sessionStorage.getItem('kombat-upright') === '1') document.body.classList.add('rotate-dismissed'); } catch {}
+  document.querySelector('[data-rotate-ok]')?.addEventListener('click', () => {
+    document.body.classList.add('rotate-dismissed');
+    try { sessionStorage.setItem('kombat-upright', '1'); } catch {}
+  });
 
   // In one-player mode both keyboard sides, the touch pad and any gamepad drive player 1
   function readInput() {

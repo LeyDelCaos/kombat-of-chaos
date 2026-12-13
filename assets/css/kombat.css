@@ -52,3 +52,43 @@ html, body.kombat-page { margin: 0; height: 100%; background: #000; overflow: hi
   .pad-act button[data-pad="special"] { right: 14px; bottom: 60px; background: rgba(60, 40, 0, .5); }
   .pad-start { left: 50%; bottom: 16px; transform: translateX(-50%); width: 84px !important; height: 30px !important; border-radius: 15px !important; font-size: 12px !important; }
 }
+
+/* Phone held upright: a pop-up that asks to turn it, with a phone that turns on its own.
+   It shows on touch screens in portrait only, closes itself on turning, and "keep it like
+   this" (game.js) hides it for the rest of the visit. */
+.rotate-hint { display: none; }
+@media (pointer: coarse) and (orientation: portrait) {
+  .rotate-hint {
+    display: grid; place-items: center; position: fixed; inset: 0; z-index: 5; padding: 24px;
+    background: rgba(0, 0, 0, .78); animation: rotate-in .3s ease-out;
+  }
+  .rotate-dismissed .rotate-hint { display: none; }
+}
+.rotate-box {
+  width: min(320px, 100%); padding: 28px 24px 24px; text-align: center; color: #efe8e2;
+  background: #140708; border: 3px solid #c4100c; box-shadow: 0 0 0 3px #000, 0 0 40px rgba(196, 16, 12, .45);
+  font: 700 15px/1.4 "Courier New", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em;
+}
+.rotate-phone { width: 96px; height: 96px; margin: 0 auto 18px; display: grid; place-items: center; }
+.rotate-phone span {
+  width: 38px; height: 66px; border: 4px solid #ffd23a; border-radius: 8px; position: relative;
+  animation: turn-phone 2.4s ease-in-out infinite;
+}
+.rotate-phone span::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 8px; height: 3px; margin-left: -4px; background: #ffd23a; border-radius: 2px; }
+.rotate-title { margin: 0 0 6px; font-size: 20px; color: #ff9a1a; }
+.rotate-text { margin: 0 0 20px; color: #cfc5bf; font-weight: 400; }
+.rotate-ok {
+  font: inherit; text-transform: inherit; letter-spacing: inherit; color: #efe8e2; background: transparent;
+  border: 2px solid #5a1c1c; padding: 10px 16px; cursor: pointer;
+}
+.rotate-ok:active { background: #5a1c1c; }
+@keyframes turn-phone {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 75% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes rotate-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .rotate-phone span { animation: none; transform: rotate(-90deg); }
+  .rotate-hint { animation: none; }
+}

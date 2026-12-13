@@ -22,6 +22,12 @@ page:
   app: 'The hidden arcade fighting game of Ley del Caos.'
   description: A secret.
 
+
+# The pop-up on a phone held upright
+rotate:
+  title: 'Turn your phone'
+  text: 'It plays better sideways'
+  ok: 'Keep it like this'
 # The screens' text, drawn in capitals by the game's pixel font
 screens:
   of_chaos: 'of Chaos'

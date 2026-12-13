@@ -47,6 +47,15 @@
   <main class="kombat-cabinet">
     <canvas id="kombat" width="384" height="224" aria-label="{{ text.page.title }}"></canvas>
   </main>
+  {%- comment -%} On a phone held upright: a pop-up asking to turn it (kombat.css shows it, game.js closes it) {%- endcomment %}
+  <div class="rotate-hint" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
+    <div class="rotate-box">
+      <div class="rotate-phone" aria-hidden="true"><span></span></div>
+      <p class="rotate-title" id="rotate-title">{{ text.rotate.title }}</p>
+      <p class="rotate-text">{{ text.rotate.text }}</p>
+      <button type="button" class="rotate-ok" data-rotate-ok>{{ text.rotate.ok }}</button>
+    </div>
+  </div>
   {%- comment -%} Touch pad: shown on touch screens only (kombat.css) {%- endcomment %}
   <div class="kombat-pad" aria-hidden="true">
     <div class="pad-dir">
