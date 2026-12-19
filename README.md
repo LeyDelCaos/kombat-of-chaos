@@ -1,6 +1,6 @@
 # Kombat of Chaos
 
-The hidden arcade fighting game of [Ley del Caos](https://leydelcaos.github.io): a
+The hidden arcade fighting game of [Ley del Caos](https://leydelcaos.com): a
 one-on-one fight in the style of the early-90s arcades, with the band as fighters.
 
 On the band's site it is a secret: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) on any page, or

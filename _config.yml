@@ -18,10 +18,10 @@
 # Kombat of Chaos: the hidden arcade fighting game of Ley del Caos, built by GitHub Pages
 # with Jekyll, with the same layout of sources as the band's site.
 title: Kombat of Chaos
-url: https://leydelcaos.github.io
+url: https://leydelcaos.com
 baseurl: /kombat-of-chaos
 # The band's site, where "Back to the site" goes (plus the page's language prefix)
-home: https://leydelcaos.github.io
+home: https://leydelcaos.com
 
 # ── Languages ────────────────────────────────────────
 # One page per language: English at /, Spanish at /es/, Portuguese (Brazil) at /pt/.
