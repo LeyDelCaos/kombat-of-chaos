@@ -38,9 +38,10 @@ permalink: /sw.js
  */
 
 // Kombat of Chaos offline: the game's pages, scripts, styles and pictures are kept in a cache
-// named after this build, so an installed game opens without a connection. Pages are asked
-// from the network first (a new version shows as soon as there is one); everything else
-// comes from the cache first. A new build drops the old cache.
+// named after this build, so an installed game opens without a connection. Pages, scripts,
+// styles and manifests are asked from the network first, so a new version runs as soon as
+// there is one (the cache is only the fallback offline); pictures come from the cache first.
+// A new build drops the old cache.
 const CACHE = 'kombat-{{ site.time | date: "%s" }}';
 const BASE = '{{ "/" | relative_url }}';
 const FILES = [
@@ -62,15 +63,17 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  const save = res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match(BASE))));
+    e.respondWith(fetch(req).then(save)
+      .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match(BASE))));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-    return res;
-  })));
+  if (/\.(js|css|webmanifest)$/.test(url.pathname)) {
+    e.respondWith(fetch(req).then(save).catch(() => caches.match(req, { ignoreSearch: true })));
+    return;
+  }
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(save)));
 });
