@@ -624,6 +624,8 @@
     const keys = ['one', 'two', 'howto', ...(canInstall() ? ['install'] : []), 'exit'];
     const label = { one: tx('one_player', '1 player'), two: tx('two_players', '2 players'), howto: tx('how_to_play', 'How to play'), install: tx('install', 'Install app'), exit: tx('exit', 'Exit') };
     const items = keys.map(k => label[k]);
+    if (wantInstall && (any('up') || any('down'))) wantInstall = false;  // the player chose for themselves
+    if (wantInstall && keys.includes('install')) { menu = keys.indexOf('install'); wantInstall = false; }
     items.forEach((it, i) => text((menu === i ? '> ' : '  ') + it, W / 2 - 60, 84 + i * 22, menu === i ? '#ffd23a' : '#ccc', 2));
     if (any('down')) { menu = (menu + 1) % items.length; A.play('move'); }
     if (any('up')) { menu = (menu + items.length - 1) % items.length; A.play('move'); }
@@ -647,6 +649,12 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
   addEventListener('appinstalled', () => { installPrompt = null; });
   const canInstall = () => !standalone() && (!!installPrompt || apple);
+  // Opened from "Install the game" on the band's site (…/?install): straight to the menu with
+  // Install app picked as soon as the browser offers it, or to the how-to on an iPhone or iPad
+  const fromSite = new URLSearchParams(location.search).has('install') || location.hash === '#install';
+  let wantInstall = fromSite && !standalone();
+  if (fromSite) history.replaceState(null, '', location.pathname);
+  if (wantInstall) { go(apple ? 'installhelp' : 'mode'); wantInstall = !apple; }
   function install() {
     if (installPrompt) { installPrompt.prompt(); installPrompt.userChoice.finally(() => { installPrompt = null; menu = 0; }); }
     else go('installhelp');
