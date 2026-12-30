@@ -214,7 +214,7 @@ in vec2 p; out vec2 vUv; void main() { vUv = p * .5 + .5; gl_Position = vec4(p, 
   const COMIC = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uN, uC; uniform highp sampler2D uZ; uniform vec2 uSize; uniform float uUnit, uTile, uHold; uniform vec3 uKey, uRim;
+uniform highp sampler2D uN, uC, uZ; uniform vec2 uSize; uniform float uUnit, uTile, uHold; uniform vec3 uKey, uRim;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float depth(vec2 u) { return texture(uZ, u).r * ${(U / .4).toFixed(1)}; }   // in game units, away from the viewer
