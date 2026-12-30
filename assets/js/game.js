@@ -60,16 +60,18 @@
   if ('serviceWorker' in navigator && body.dataset.sw) navigator.serviceWorker.register(body.dataset.sw).catch(() => {});
 
   // ── Full screen ───────────────────────────────────────
-  // On a phone or tablet the first touch hides the browser's bars and turns the picture
-  // sideways, and so does the next touch after leaving; Options turns it off. With a mouse it
-  // is the F key or Options. iPhones don't let pages do it: there, the installed app opens
-  // full screen.
+  // On a phone or tablet, turning it sideways hides the browser's bars; so does the first touch,
+  // which also turns the picture sideways, and the next one after leaving. Options turns it off.
+  // With a mouse it is the F key or Options. iPhones don't let pages do it: there, the
+  // installed app opens full screen.
   const root = document.documentElement, finger = matchMedia('(pointer: coarse)').matches;
   const open = root.requestFullscreen || root.webkitRequestFullscreen, close = document.exitFullscreen || document.webkitExitFullscreen;
   const filled = () => !!(document.fullscreenElement || document.webkitFullscreenElement), upright = () => body.classList.contains('rotate-dismissed');
   let refused = false, waiting = null;
   const sideways = () => { if (finger && !upright()) screen.orientation?.lock?.('landscape').catch(() => {}); };
-  async function fill() { try { await open.call(root, { navigationUI: 'hide' }); sideways(); } catch { refused = true; } }
+  // touched: asked for with a finger or a key. A browser that says no even then never will
+  async function fill(touched = true) { try { await open.call(root, { navigationUI: 'hide' }); sideways(); } catch { if (touched) refused = true; } }
+  const wanted = () => finger && K.options.full && K.screen.can() && !filled();
   K.screen.can = () => !!open && !alone && !refused;
   K.screen.on = () => finger ? K.options.full : filled();
   K.screen.turn = () => {
@@ -79,8 +81,10 @@
   };
   addEventListener('pointerup', e => {
     if (waiting) { waiting(); waiting = null; return; }
-    if (e.pointerType !== 'mouse' && finger && K.options.full && K.screen.can() && !filled() && !e.target.closest?.('[data-rotate-ok]')) fill();
+    if (e.pointerType !== 'mouse' && wanted() && !e.target.closest?.('[data-rotate-ok]')) fill();
   }, true);
+  // Browsers let a page fill the screen without a touch in one case: right as the phone is turned
+  screen.orientation?.addEventListener?.('change', () => { if (wanted() && screen.orientation.type.startsWith('landscape')) fill(false); });
   addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.repeat && K.screen.can()) K.screen.turn(); });
   document.addEventListener('fullscreenchange', () => { size(); if (!filled() && finger && G.busy()) G.go('pause'); });
   if (finger && K.screen.can()) body.classList.add('can-fill');
