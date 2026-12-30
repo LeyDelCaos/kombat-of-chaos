@@ -78,7 +78,7 @@
   S.loading = {
     enter() {
       const fonts = document.fonts ? Promise.all(['400 40px "New Rocker"', 'italic 800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f).catch(() => {}))) : 0;
-      Promise.all([K.load(['kombat-logo', ...HEADS, ...FACES, 'fighters/skin-caos', ...K.stageFiles(K.STAGES[0])]), fonts]).then(() => {
+      Promise.all([K.load(['kombat-logo', ...HEADS, ...FACES, ...K.CLOTH, ...K.stageFiles(K.STAGES[0])]), fonts]).then(() => {
         if (G.scene === 'loading') G.go(G.first || 'title');
       });
     },

@@ -89,7 +89,7 @@ _pages/                  the game in English, its manifest and the service worke
 _pages/lang/<lang>/      the game and its manifest in each other language (es → /es/, pt → /pt/)
 assets/css/kombat.css    the picture, the touch pad and the turn-your-phone pop-up
 assets/fonts/            New Rocker and Barlow Condensed, with their license
-assets/img/fighters/     portraits and heads of the fighters
+assets/img/fighters/     portraits and heads of the fighters, and the cloth and prints they wear
 assets/img/stages/       the covers made wide (<stage>.webp), what moves in each (<stage>-map.webp) and the floors
 assets/img/icons/        the app's icons
 assets/img/kombat-logo.webp the game's logo
@@ -105,7 +105,8 @@ another language.
 - Cover art behind the stages: Eduardo Correa (Un Nuevo Origen, Instintivo, Posesión Infernal,
   Tierra Bendita and Origen), Diego Castillo (Material Grotesco) and Danilo Valdivia Mayor
   (Beffect, 2008).
-- The fighters' faces come from the band's 2026 photo, repainted as a comic.
+- The fighters' faces and the folds of their clothes come from the band's 2026 photo, repainted
+  as a comic.
 - Arcade portraits of version 1: Rafael Oteiza
   ([RafaOteiza](https://github.com/RafaOteiza)), used with his permission.
 - Fonts: New Rocker (Impallari Type) and Barlow Condensed (The Barlow Project Authors), under

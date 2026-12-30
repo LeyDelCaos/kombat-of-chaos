@@ -25,10 +25,10 @@
   // lean, chest: the spine, lower and upper · head: its tilt · tw: the chest turned, 1 brings the near shoulder forward
   // f…: the far (leading) side, n…: the near side · …a upper arm, …b forearm · …t thigh, …s shin, …f foot
   // x: hips moved · g 1: the hips sit h above the floor instead of standing on the feet · rot: the whole body turned
-  const REST = { x: 0, h: 180, g: 0, rot: 0, lean: 5, chest: 5, head: 0, tw: 0, fa: 52, fb: 132, na: 14, nb: 122, ft: 30, fs: -6, ff: 0, nt: -14, ns: -36, nf: 0 };
+  const REST = { x: 0, h: 180, g: 0, rot: 0, lean: 5, chest: 5, head: 0, tw: 0, fa: 50, fb: 128, na: 8, nb: 118, ft: 33, fs: -3, ff: 0, nt: -11, ns: -31, nf: -4 };
   const P = {
     idle0: {},
-    idle1: { lean: 7, chest: 7, fa: 48, fb: 136, na: 10, nb: 126, ft: 35, fs: -10, nt: -10, ns: -42 },
+    idle1: { lean: 7, chest: 7, fa: 46, fb: 132, na: 4, nb: 122, ft: 38, fs: -7, nt: -7, ns: -37, nf: -7 },
     walk0: { ft: 34, fs: 14, nt: -26, ns: -40 },
     walk1: { ft: 12, fs: -8, nt: 4, ns: -58, nf: -14 },
     walk2: { ft: -16, fs: -30, nt: 26, ns: -4 },

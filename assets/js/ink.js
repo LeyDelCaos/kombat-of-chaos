@@ -38,27 +38,30 @@
     p.closePath(); return p;
   };
   I.poly = pts => { const p = new Path2D(); pts.forEach((q, i) => i ? p.lineTo(...q) : p.moveTo(...q)); p.closePath(); return p; };
-  // A tube along a line of points, with a half width at each: limbs, torsos, hair
+  // A tube along a line of points, with a half width at each, or one for each side, [back, front]: limbs, hair
   I.tube = (pts, ws, cap = .7) => {
     const n = pts.length, l = [], r = [];
     for (let i = 0; i < n; i++) {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
       let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
-      l.push([pts[i][0] - dy * ws[i], pts[i][1] + dx * ws[i]]); r.push([pts[i][0] + dy * ws[i], pts[i][1] - dx * ws[i]]);
+      const [wl, wr] = Array.isArray(ws[i]) ? ws[i] : [ws[i], ws[i]], w = (wl + wr) / 2;
+      l.push([pts[i][0] - dy * wl, pts[i][1] + dx * wl]); r.push([pts[i][0] + dy * wr, pts[i][1] - dx * wr]);
       if (cap && (i === 0 || i === n - 1)) {
-        const s = i ? 1 : -1, c = [pts[i][0] + dx * ws[i] * cap * s, pts[i][1] + dy * ws[i] * cap * s];
+        const s = i ? 1 : -1, c = [pts[i][0] + dx * w * cap * s, pts[i][1] + dy * w * cap * s];
         if (i) l.push(c); else l.unshift(c);
       }
     }
     return I.blob([...l, ...r.reverse()]);
   };
-  // An arm or a leg: two bones with a rounded joint. w: half widths at the root, the muscle,
-  // the joint, the calf and the end
-  I.limb = (a, b, c, w) => I.tube([a, I.mid(a, b, .4), I.mid(a, b, .8), I.mid(b, I.mid(a, c), .1), I.mid(b, c, .3), I.mid(b, c, .7), c],
-    [w[0], w[1], (w[1] + w[2]) / 2, w[2], w[3], (w[3] + w[4]) / 2, w[4]], .45);
+  // An arm or a leg: two bones, and the widths at nine places from the root to the end, so a
+  // muscle, a knee or a calf can bulge to one side. k makes it all thicker or thinner
+  const PLACES = [0, .22, .55, .9, 1, .15, .42, .75, 1];
+  I.limb = (a, b, c, ws, k = 1) => I.tube(PLACES.map((t, i) => i < 5 ? I.mid(a, b, t) : I.mid(b, c, t)), ws.map(w => Array.isArray(w) ? w.map(v => v * k) : w * k), .45);
 
   // ── Paint ─────────────────────────────────────────────
-  // An outline, then three tones: the light comes from the front and above. far: a limb on the far side, darker
+  // An outline, then three tones: the light comes from the front and above. far: a limb on the far side,
+  // darker · skin: no slanted lines ·
+  // fade: [p, q], the outline grows from nothing at p to full at q, so a limb is born from the body
   // In the shadows, fine slanted lines, like the engravings on the band's covers
   let hatch = null;
   const hatching = g => {
@@ -69,14 +72,27 @@
     }
     return hatch;
   };
-  I.paint = (g, path, color, { line = 4.5, far = 0, soft = 1, glow = .5 } = {}) => {
+  I.paint = (g, path, color, { line = 4.5, far = 0, soft = 1, glow = .5, fade, skin = false } = {}) => {
     const base = far ? mix(color, '#050409', far) : color;
-    if (line) { g.strokeStyle = I.LINE; g.lineWidth = line; g.lineJoin = 'round'; g.stroke(path); }
+    let ink = I.LINE;
+    if (fade) {
+      ink = g.createLinearGradient(...fade[0], ...fade[1]);
+      ink.addColorStop(0, 'rgba(8,7,11,0)'); ink.addColorStop(.35, 'rgba(8,7,11,.25)'); ink.addColorStop(1, I.LINE);
+    }
+    if (line) { g.strokeStyle = ink; g.lineWidth = line; g.lineJoin = 'round'; g.stroke(path); }
     g.save(); g.clip(path);
     g.fillStyle = mix(base, '#040308', .5); g.fill(path);
-    if (soft === 1 && line > 3.6) { g.globalAlpha = .55; g.fillStyle = hatching(g); g.fill(path); g.globalAlpha = 1; }
+    if (!skin && soft === 1 && line > 3.6) { g.globalAlpha = .55; g.fillStyle = hatching(g); g.fill(path); g.globalAlpha = 1; }
     g.translate(7 * soft, -5 * soft); g.fillStyle = base; g.fill(path);
     g.translate(9 * soft, -7 * soft); g.globalAlpha = glow; g.fillStyle = mix(base, '#ffffff', .2); g.fill(path);
+    g.restore();
+  };
+  // Real cloth over a painted shape: the folds of the band's own clothes, light and dark around a
+  // middle grey (assets/img/fighters/cloth-*.webp). p, ang: a bone · box: where, from it · crop: the part used
+  I.weave = (g, path, name, p, ang, box, crop, a = .85) => {
+    const im = K.img('fighters/cloth-' + name); if (!K.ready(im)) return;
+    g.save(); g.clip(path); g.translate(p[0], p[1]); g.rotate(-rad(ang)); g.globalCompositeOperation = 'overlay'; g.globalAlpha = a;
+    if (box[2] < 0) { g.scale(-1, 1); g.drawImage(im, ...crop, -box[0], box[1], -box[2], box[3]); } else g.drawImage(im, ...crop, ...box);
     g.restore();
   };
   // Creases and seams: short curves [x0, y0, cx, cy, x1, y1], kept inside a shape
