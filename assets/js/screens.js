@@ -23,7 +23,8 @@
   const K = window.Kombat, N = K.input, U = K.ui, I = K.ink, A = K.audio, F = K.fight, { W, H, tx } = K;
   const G = K.game = { scene: 'loading', t: 0, two: false, picks: [0, 1], stage: 0, ladder: [], rung: 0, mode: 'arcade', continues: 0 };
   const S = K.scenes = {};
-  K.install = { can: () => false, ask: () => {}, wanted: false };  // filled in by game.js
+  K.install = { can: () => false, ask: () => {}, wanted: false };  // filled in by game.js, like the next one
+  K.screen = { can: () => false, on: () => false, turn: () => {} };
   let frame = 0, fade = 0;
   G.go = (name, data) => { S[G.scene]?.leave?.(); G.scene = name; G.t = 0; fade = 1; N.clear(); S[name].enter?.(data); };
   G.leave = () => { A.stop(); location.href = document.body.dataset.home || '/'; };
@@ -145,8 +146,9 @@
   const options = List(() => [
     { label: tx('level'), value: tx(LEVELS[K.options.level]), turn: cycle('level', 4) }, { label: tx('music'), value: K.options.music, turn: volume('music') }, { label: tx('sound'), value: K.options.sound, turn: volume('sound') },
     { label: tx('effects'), value: tx(K.options.effects ? 'high' : 'low'), turn: cycle('effects', 2) }, { label: tx('shake'), value: onOff(K.options.shake), turn: cycle('shake', 2) },
+    ...(K.screen.can() ? [{ label: tx('full_screen'), value: onOff(K.screen.on()), turn: K.screen.turn }] : []),
     ...(from === 'menu' ? [{ label: tx('credits'), act: () => G.go('credits') }] : []), { label: tx('back'), act: () => G.go(from) },
-  ], { y: 262, w: 620, gap: 60 });
+  ], { y: 234, w: 620, gap: 55 });
   S.options = { enter(f) {
     if (f) { from = f; options.at = 0; }
   }, step() {

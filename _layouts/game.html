@@ -27,7 +27,7 @@
 <html lang="{{ site.data.languages[lang].html }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex, nofollow">
@@ -47,12 +47,13 @@
   <main class="kombat-cabinet">
     <canvas id="kombat" width="1280" height="720" aria-label="{{ text.page.title }}"></canvas>
   </main>
-  {%- comment -%} On a phone held upright: a pop-up asking to turn it (kombat.css shows it, game.js closes it) {%- endcomment %}
+  {%- comment -%} On a phone held upright: a pop-up asking to turn it (kombat.css shows it, game.js closes it). Where the browser allows it, a touch fills the screen and turns the game {%- endcomment %}
   <div class="rotate-hint" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
     <div class="rotate-box">
       <div class="rotate-phone" aria-hidden="true"><span></span></div>
       <p class="rotate-title" id="rotate-title">{{ text.rotate.title }}</p>
       <p class="rotate-text">{{ text.rotate.text }}</p>
+      <button type="button" class="rotate-full">{{ text.rotate.full }}</button>
       <button type="button" class="rotate-ok" data-rotate-ok>{{ text.rotate.ok }}</button>
     </div>
   </div>

@@ -26,6 +26,7 @@ page:
 rotate:
   title: 'Turn your phone'
   text: 'It plays better sideways'
+  full: 'Play sideways'
   ok: 'Keep it like this'
 
 # The screens' text (assets/js/screens.js and hud.js)
@@ -52,6 +53,7 @@ screens:
   effects: 'Effects'
   high: 'High'
   low: 'Low'
+  full_screen: 'Full screen'
   shake: 'Screen shake'
   turned_on: 'On'
   turned_off: 'Off'
@@ -142,6 +144,7 @@ screens:
     - ['Block + special', 'O', 'Num 6 or ''', 'R']
     - ['Pause', 'Enter', 'Num Enter', 'Start']
     - ['Sound on / off', 'M', '', '']
+    - ['Full screen', 'F', '', '']
   howto_fight:
     - ['Chains', 'Punch, punch, punch. After a blow lands, a kick or a special can follow.']
     - ['Launch', 'Down + punch sends the rival up: keep hitting before they land.']

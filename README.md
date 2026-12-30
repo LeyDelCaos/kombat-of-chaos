@@ -36,6 +36,10 @@ Version 1.1.
 Phones get a stick and buttons on the screen (C is block + special). On a keyboard without a
 numpad, player 2 also has , . / ; and '. M mutes and Esc goes back.
 
+On a phone or tablet the first touch fills the screen, without the browser's bars, and turns the
+game sideways; F does it on a computer, and Options turns it on or off. iPhones only allow it
+to the installed app.
+
 - **Chains:** punch, punch, punch; after a blow lands, a kick or a special can follow. Down +
   punch sends the rival up, to keep hitting before they land.
 - **Guard:** down + block stops low blows; blows from above are blocked standing. A throw

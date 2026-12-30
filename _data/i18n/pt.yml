@@ -26,6 +26,7 @@ page:
 rotate:
   title: 'Gire o celular'
   text: 'Joga-se melhor na horizontal'
+  full: 'Jogar na horizontal'
   ok: 'Continuar assim'
 
 # The screens' text (assets/js/screens.js and hud.js)
@@ -52,6 +53,7 @@ screens:
   effects: 'Efeitos'
   high: 'Altos'
   low: 'Baixos'
+  full_screen: 'Tela cheia'
   shake: 'Tremor'
   turned_on: 'Sim'
   turned_off: 'Não'
@@ -142,6 +144,7 @@ screens:
     - ['Defesa + especial', 'O', 'Num 6 ou ''', 'R']
     - ['Pausa', 'Enter', 'Num Enter', 'Start']
     - ['Som sim / não', 'M', '', '']
+    - ['Tela cheia', 'F', '', '']
   howto_fight:
     - ['Sequências', 'Soco, soco, soco. Se um acerta, pode seguir um chute ou um especial.']
     - ['Lançar ao ar', 'Baixo + soco manda o rival para cima: continue batendo antes que ele caia.']

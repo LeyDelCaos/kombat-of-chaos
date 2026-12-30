@@ -26,6 +26,7 @@ page:
 rotate:
   title: 'Gira tu teléfono'
   text: 'Se juega mejor en horizontal'
+  full: 'Jugar en horizontal'
   ok: 'Seguir así'
 
 # The screens' text (assets/js/screens.js and hud.js)
@@ -52,6 +53,7 @@ screens:
   effects: 'Efectos'
   high: 'Altos'
   low: 'Bajos'
+  full_screen: 'Pantalla completa'
   shake: 'Temblor'
   turned_on: 'Sí'
   turned_off: 'No'
@@ -142,6 +144,7 @@ screens:
     - ['Bloqueo + especial', 'O', 'Num 6 o ''', 'R']
     - ['Pausa', 'Enter', 'Num Enter', 'Start']
     - ['Sonido sí / no', 'M', '', '']
+    - ['Pantalla completa', 'F', '', '']
   howto_fight:
     - ['Cadenas', 'Golpe, golpe, golpe. Si uno conecta, puede seguir una patada o un especial.']
     - ['Lanzar al aire', 'Abajo + golpe manda arriba al rival: sigue pegando antes de que caiga.']

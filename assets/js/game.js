@@ -59,6 +59,32 @@
   }
   if ('serviceWorker' in navigator && body.dataset.sw) navigator.serviceWorker.register(body.dataset.sw).catch(() => {});
 
+  // ── Full screen ───────────────────────────────────────
+  // On a phone or tablet the first touch hides the browser's bars and turns the picture
+  // sideways, and so does the next touch after leaving; Options turns it off. With a mouse it
+  // is the F key or Options. iPhones don't let pages do it: there, the installed app opens
+  // full screen.
+  const root = document.documentElement, finger = matchMedia('(pointer: coarse)').matches;
+  const open = root.requestFullscreen || root.webkitRequestFullscreen, close = document.exitFullscreen || document.webkitExitFullscreen;
+  const filled = () => !!(document.fullscreenElement || document.webkitFullscreenElement), upright = () => body.classList.contains('rotate-dismissed');
+  let refused = false, waiting = null;
+  const sideways = () => { if (finger && !upright()) screen.orientation?.lock?.('landscape').catch(() => {}); };
+  async function fill() { try { await open.call(root, { navigationUI: 'hide' }); sideways(); } catch { refused = true; } }
+  K.screen.can = () => !!open && !alone && !refused;
+  K.screen.on = () => finger ? K.options.full : filled();
+  K.screen.turn = () => {
+    const on = !K.screen.on(); if (finger) { K.options.full = on; K.saveOptions(); }
+    const act = () => { if (on && !filled()) fill(); else if (!on && filled()) close.call(document); };
+    if (navigator.userActivation?.isActive === false) waiting = act; else act();  // browsers only allow it right after a key or a lifted finger
+  };
+  addEventListener('pointerup', e => {
+    if (waiting) { waiting(); waiting = null; return; }
+    if (e.pointerType !== 'mouse' && finger && K.options.full && K.screen.can() && !filled() && !e.target.closest?.('[data-rotate-ok]')) fill();
+  }, true);
+  addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.repeat && K.screen.can()) K.screen.turn(); });
+  document.addEventListener('fullscreenchange', () => { size(); if (!filled() && finger && G.busy()) G.go('pause'); });
+  if (finger && K.screen.can()) body.classList.add('can-fill');
+
   // "Keep it like this" on the turn-your-phone pop-up: no more asking during this visit
   try { if (sessionStorage.getItem('kombat-upright') === '1') body.classList.add('rotate-dismissed'); } catch {}
   document.querySelector('[data-rotate-ok]')?.addEventListener('click', () => {
