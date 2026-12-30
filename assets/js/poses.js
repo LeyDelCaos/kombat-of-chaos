@@ -78,8 +78,8 @@
     // With their instruments
     scream: { x: 6, lean: 16, chest: 10, head: 6, tw: .3, na: 62, nb: 152, fa: 104, fb: 122, ft: 42, fs: -8, nt: -28, ns: -40 },
     growl: { lean: -16, chest: -14, head: -16, tw: .2, na: 60, nb: 150, fa: 118, fb: 150, ft: 40, fs: -14, nt: -26, ns: -50 },
-    riff: { x: -4, lean: -8, chest: -6, head: 8, tw: -.1, fa: 66, fb: 108, na: -4, nb: 58, ft: 38, fs: -4, nt: -26, ns: -40 },
-    riff2: { lean: 14, chest: 12, head: 16, fa: 60, fb: 102, na: 8, nb: 42, ft: 40, fs: -10, nt: -24, ns: -46 },
+    riff: { x: -4, lean: -8, chest: -6, head: 8, tw: -.1, fa: 46, fb: 122, na: -4, nb: 58, ft: 38, fs: -4, nt: -26, ns: -40 },
+    riff2: { lean: 14, chest: 12, head: 16, fa: 42, fb: 112, na: 8, nb: 42, ft: 40, fs: -10, nt: -24, ns: -46 },
     swing0: { lean: -8, tw: -1, na: 100, nb: 150, fa: 130, fb: 170, ft: 26, fs: 0, nt: -26, ns: -34 },
     swing: { x: 14, lean: 24, chest: 16, tw: 1, na: 82, nb: 76, fa: 80, fb: 60, ft: 50, fs: -8, nt: -34, ns: -50, nf: -18 },
     slap: { lean: 28, chest: 20, head: 6, tw: .8, na: 44, nb: 18, fa: 70, fb: 110, ft: 60, fs: -20, nt: -6, ns: -62 },
@@ -91,8 +91,8 @@
     charge: { lean: -10, chest: -12, head: -14, fa: -30, fb: 20, na: -46, nb: 4, ft: 40, fs: -16, nt: -26, ns: -52 },
 
     // Endings
-    win: { lean: -4, chest: -8, head: -10, tw: .3, na: 166, nb: 176, fa: 26, fb: 110, ft: 20, fs: 2, nt: -20, ns: -22 },
-    winriff: { lean: -14, chest: -10, head: -14, fa: 78, fb: 128, na: 4, nb: 60, ft: 36, fs: 0, nt: -28, ns: -36 },
+    win: { lean: -4, chest: -8, head: -10, tw: .1, na: 200, nb: 176, fa: 26, fb: 110, ft: 20, fs: 2, nt: -20, ns: -22 },
+    winriff: { lean: -14, chest: -10, head: -14, fa: 58, fb: 140, na: 4, nb: 60, ft: 36, fs: 0, nt: -28, ns: -36 },
     winmic: { lean: -14, chest: -12, head: -20, na: 82, nb: 164, fa: 128, fb: 150, ft: 34, fs: -4, nt: -26, ns: -40 },
     windrum: { lean: -6, chest: -6, head: -10, na: 160, nb: 200, fa: 156, fb: 130, ft: 24, fs: 0, nt: -22, ns: -26 },
   };

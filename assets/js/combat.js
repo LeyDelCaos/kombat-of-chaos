@@ -542,7 +542,7 @@
     const dx = (f.x - (f.lastX ?? f.x)) * f.facing, dy = f.y - (f.lastY ?? f.y);
     K.motion.follow(f.now, K.motion.at(f.anim, f.clock), QUICK.includes(f.state) ? .48 : f.state === 'script' ? f.rate || .3 : .3);
     if (f.turned !== f.facing) { f.turned = f.facing; f.chains = null; }
-    f.J = R.solve(f.now); R.swing(f, clamp(dx, -14, 14), clamp(dy, -10, 10)); f.lastX = f.x; f.lastY = f.y;
+    f.J = R.solve(f.now, f.def); R.swing(f, clamp(dx, -14, 14), clamp(dy, -10, 10)); f.lastX = f.x; f.lastY = f.y;
     if (f.ghost && f.clock % 3 === 0) f.ghosts.push({ x: f.x, y: f.y, facing: f.facing, life: 12, cv: null });
     f.ghosts.forEach(h => h.life--); f.ghosts = f.ghosts.filter(h => h.life > 0);
     f.trail += (f.hp - f.trail) * (f.stun || f.state === 'air' ? .01 : .07);
@@ -556,7 +556,7 @@
       F.dim = 1;
       s.f.clock++;
       K.motion.follow(s.f.now, K.motion.at('charge'), .25);
-      s.f.J = R.solve(s.f.now);
+      s.f.J = R.solve(s.f.now, s.f.def);
       X.step(); if (s.t % 2) X.embers(s.f.x, FLOOR + s.f.y - 190, s.f.def.aura, 5, 110); if (s.t > 48) F.superFlash = null; return;
     }
     F.dim = Math.max(0, F.dim - .06); if (F.banner && ++F.banner.t > F.banner.life) F.banner = null;

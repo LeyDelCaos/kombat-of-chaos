@@ -15,9 +15,10 @@
  * limitations under the License.
  */
 
-// Kombat of Chaos: the fighters' bodies. One skeleton solved from a pose, dressed for each
-// fighter with ink and painted light, with their real heads (assets/img/fighters/) on top and
-// hair and cords that swing on their own. Each fighter is drawn on their own small canvas,
+// Kombat of Chaos: the fighters, put together. The body comes from body.js, in three dimensions;
+// here it gets its real head (assets/img/fighters/), its instrument, and hair and cords that
+// swing on their own. Without WebGL 2 the whole of it is drawn flat, from one skeleton dressed
+// with ink and painted light. Each fighter is drawn on their own small canvas,
 // facing right, then lit from behind with the stage's colour and copied to the picture.
 (() => {
   'use strict';
@@ -29,7 +30,8 @@
 
   // ── The skeleton ──────────────────────────────────────
   // Joints from a pose, in the fighter's own space: feet at 0,0, y down, facing right
-  R.solve = p => {
+  R.solve = (p, def) => {
+    const M = def && K.body?.model(def.id); if (M) return whole(p, M);
     const leg = (a, b) => { const k = along([0, 0], a, BONE.thigh); return [k, along(k, b, BONE.shin)]; };
     const F = leg(p.ft, p.fs), N = leg(p.nt, p.ns);
     const stand = Math.max(F[1][1], N[1][1]) + BONE.sole;
@@ -45,6 +47,18 @@
       farArm: arm(sf, p.fa, p.fb), nearArm: arm(sn, p.na, p.nb),
       farLeg: [put([0, 0], 9), put(F[0], 9), put(F[1], 9)], nearLeg: [put([0, 0], -9), put(N[0], -9), put(N[1], -9)], p };
   };
+  // The same, from the model in three dimensions: its joints as they are seen, for all that is drawn flat around it
+  function whole(p, M) {
+    const U = K.body.U, b = K.body.pose(p, M.joints), T = b.T, low = s => {
+      const t = T['foot' + s], d = M.joints['toe' + s].map((v, i) => v - t.o[i]), sole = M.floor - M.joints['ankle' + s][1];
+      return Math.min(...[[-.045, sole], [d[2] + .075, sole]].map(([z, y]) => t.at[1] + t.R[4] * y + t.R[5] * z));
+    };
+    const h = K.lerp(-Math.min(low('R'), low('L')) * U, p.h * 1.08, p.g), at = v => [p.x + v[0] * U, -h - v[1] * U];
+    const limb = (...l) => l.map(n => at(T[n].at)), H = T.neck, top = M.joints.head.map((v, i) => v - H.o[i]);
+    return { p, solid: b, hip: at([0, 0, 0]), waist: at(T.chest.at), neck: at(T.neck.at), skull: at(H.at.map((v, i) => v + H.R[i * 3] * top[0] + H.R[i * 3 + 1] * top[1] + H.R[i * 3 + 2] * top[2])),
+      chestAng: -(p.lean + p.chest), lowAng: -p.lean, headAng: -(p.lean + p.chest) * .55 - p.head,
+      farArm: limb('arm2L', 'fore1L', 'handL'), nearArm: limb('arm2R', 'fore1R', 'handR'), farLeg: limb('thigh2L', 'shinL', 'footL'), nearLeg: limb('thigh2R', 'shinR', 'footR') };
+  }
   // A joint, with the whole body's turn applied
   R.point = (J, q) => {
     const a = I.rad(J.p.rot), dx = q[0] - J.hip[0], dy = q[1] - J.hip[1];
@@ -335,9 +349,7 @@
       if (!K.ready(im)) return;
       g.scale(H.s, H.s); g.drawImage(im, -H.x, -H.y);
       if (f.def.boss) {
-        g.globalCompositeOperation = 'lighter';
-        I.glow(g, 164 - H.x, 312 - H.y, 60, '#ff2a10', .8);
-        I.glow(g, 352 - H.x, 302 - H.y, 52, '#ff2a10', .8); I.glow(g, 260 - H.x, 170 - H.y, 120, '#ff5a14', .28);
+        embers(g, H);
       }
     });
     if (['jacket', 'hood', 'hoodie', 'open', 'vest'].includes(L.top)) onChest(g, J, () => {  // the collar, in front of the neck
@@ -357,13 +369,13 @@
   // Chains of points hung from the head or the chest, pulled by gravity and left behind by movement
   const CHAINS = {
     misael: [{ on: 'chest', at: [2, 18], n: 3, len: 11, w: 1.8, color: '#e8ecf5' }, { on: 'chest', at: [17, 17], n: 3, len: 10, w: 1.8, color: '#e8ecf5' }],
-    christian: [{ on: 'head', at: [-24, -62], n: 4, len: 13, w: 7, color: '#1d1514', back: true }],
-    daniel: [{ on: 'chest', at: [-15, 8], n: 5, len: 14, w: 7.5, color: '#4a2f20', curl: true }, { on: 'chest', at: [-6, 14], n: 4, len: 14, w: 7, color: '#5b3a27', curl: true }, { on: 'chest', at: [24, 10], n: 4, len: 14, w: 7, color: '#4a2f20', curl: true }],
+    christian: [{ on: 'head', at: [-24, -62], n: 4, len: 13, w: 6, color: '#1d1514', back: true }],
+    daniel: [[-20, 6, 5, '#3d2619'], [-15, 9, 6, '#4a2f20'], [-9, 13, 5, '#5b3a27'], [19, 12, 5, '#4a2f20'], [25, 9, 6, '#5b3a27'], [30, 6, 4, '#3d2619']].map(([x, y, n, color]) => ({ on: 'chest', at: [x, y], n, len: 12, w: 5, color, curl: true })),
     eduardo: [{ on: 'chest', at: [-2, 22], n: 3, len: 12, w: 2, color: '#b9bfcc' }, { on: 'chest', at: [16, 20], n: 3, len: 13, w: 2, color: '#b9bfcc' }],
-    caos: [{ on: 'chest', at: [-34, 4], n: 6, len: 20, w: 8, color: '#3c3626', back: true }, { on: 'chest', at: [-24, -2], n: 6, len: 23, w: 9, color: '#4a4430', back: true }, { on: 'chest', at: [30, 8], n: 5, len: 18, w: 7, color: '#3c3626', back: true }, { on: 'hip', at: [-22, 10], n: 4, len: 20, w: 8, color: '#3c3626' }, { on: 'hip', at: [20, 12], n: 4, len: 17, w: 7, color: '#4a4430' }],
+    caos: [{ on: 'chest', at: [-34, 4], n: 6, len: 20, w: 8, color: '#3c3626', back: true }, { on: 'chest', at: [-24, -2], n: 6, len: 23, w: 9, color: '#4a4430', back: true }, { on: 'chest', at: [30, 8], n: 5, len: 18, w: 7, color: '#3c3626', back: true }, ...[-30, -22, -13, -4, 6, 15, 24].map((x, i) => ({ on: 'hip', at: [x, 2 + (i % 3) * 3], n: 5, len: [13, 18, 14, 21, 16, 19, 13][i], w: 6.5, color: i % 2 ? '#5a523c' : '#3c3626', curl: true }))],
   };
   const anchor = (J, c) => {
-    const [o, a] = c.on === 'head' ? [along(J.neck, J.chestAng, 6), J.headAng] : c.on === 'hip' ? [J.hip, J.lowAng] : [J.neck, J.chestAng];
+    const [o, a] = c.on === 'head' ? [J.skull ? along(along(J.skull, J.headAng, 36), J.headAng + 90, 5) : along(J.neck, J.chestAng, 6), J.headAng] : c.on === 'hip' ? [J.hip, J.lowAng] : [J.neck, J.chestAng];
     const r = -I.rad(a);
     return R.point(J, [o[0] + c.at[0] * Math.cos(r) - c.at[1] * Math.sin(r), o[1] + c.at[0] * Math.sin(r) + c.at[1] * Math.cos(r)]);
   };
@@ -384,9 +396,9 @@
         const p = ch[k - 1], q = ch[k], ex = q.x - p.x, ey = q.y - p.y, d = Math.hypot(ex, ey) || 1, m = (d - c.len) / d;
         if (k === 1) { q.x -= ex * m; q.y -= ey * m; } else { p.x += ex * m * .4; p.y += ey * m * .4; q.x -= ex * m * .6; q.y -= ey * m * .6; }
       }
-      // On their feet, nothing hangs further than some 50 degrees from straight down
+      // On their feet, nothing hangs further than some 30 degrees from straight down
       if (Math.abs(f.J.chestAng) < 60) for (let k = 1; k <= c.n; k++) {
-        const p = ch[k - 1], q = ch[k], far = c.len * .77, ex = Math.max(-far, Math.min(far, q.x - p.x));
+        const p = ch[k - 1], q = ch[k], far = c.len * .5, ex = Math.max(-far, Math.min(far, q.x - p.x));
         q.x = p.x + ex; q.y = p.y + Math.sqrt(c.len * c.len - ex * ex);
       }
     });
@@ -435,13 +447,128 @@
     g.restore();
   }
 
+  // ── The fighter in three dimensions ───────────────────
+  // What is printed, zipped or sewn on their chest, painted once and laid over the model from the front: the
+  // coat's half of the picture, then the shirt's. Its box: x, y, width and height in metres, from the hips
+  const BOX = [-.26, -.16, .52, .78], prints = {};
+  function printed(def) {
+    if (prints[def.id]) return prints[def.id];
+    const L = def.look, cv = K.canvas(1280, 960), g = cv.getContext('2d'), k = 640 / BOX[2], ink = '#0a0910';
+    if (def.boss) {
+      const im = K.img('fighters/skin-caos');
+      if (!K.ready(im)) return { cv: K.canvas(1, 1), box: BOX };
+      const c = K.canvas(512, 512);
+      c.getContext('2d').drawImage(im, im.width * .1, im.height * .1, im.width * .8, im.height * .8, 0, 0, 512, 512);
+      return prints[def.id] = { cv: c, box: BOX };
+    }
+    const page = (n, draw) => {
+      g.save();
+      g.beginPath();
+      g.rect(n * 640, 0, 640, 960);
+      g.clip(); g.setTransform(k, 0, 0, -k, n * 640 - BOX[0] * k, (BOX[1] + BOX[3]) * k); g.lineCap = g.lineJoin = 'round'; draw(); g.restore();
+    };
+    const line = (c, w, ...pts) => {
+      g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke();
+    };
+    const picture = (x, y, w, h, a = 1) => {
+      const im = K.img('fighters/print-' + def.id);
+      if (K.ready(im)) { g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(1, -1); g.drawImage(im, 0, 0, w, h); g.restore(); }
+    };
+    const both = draw => { for (const s of [-1, 1]) draw(s); };
+    page(0, () => {
+      if (L.top === 'jacket' || L.top === 'hood') {
+        line(ink, .017, [0, .62], [0, -.16]); line(L.trim, .0055, [0, .62], [0, -.16]);
+        both(s => { line(ink, .008, [s * .115, .17], [s * .15, .02]); line(mix(L.topc, '#ffffff', .2), .003, [s * .122, .17], [s * .157, .02]); });
+        if (L.top === 'hood') line(ink, .004, [-.26, .40], [.26, .40]);
+      }
+      if (L.top === 'hoodie') {
+        line(ink, .0045, [0, .62], [0, .55]);
+        line(L.printc, .008, [-.052, .47], [-.02, .40], [0, .345]);
+        line(L.printc, .008, [.052, .47], [.02, .40], [0, .345]);
+        line(L.printc, .007, [0, .345], [-.004, .27]); line(L.printc, .006, [-.03, .335], [0, .30], [.03, .335]);
+      }
+      if (L.top === 'tee') {
+        line(ink, .006, [-.075, .60], [.01, .30]); line(ink, .006, [.075, .60], [.01, .30]);
+        g.save();
+        g.scale(1, -1);
+        g.shadowColor = L.printc;
+        g.shadowBlur = 22; g.fillStyle = L.printc; g.font = 'italic 800 .15px "Barlow Condensed", sans-serif'; g.textAlign = 'center';
+        g.font = 'italic 800 100px "Barlow Condensed", sans-serif';
+        g.scale(.0015, .0015); g.fillText('21', 0, -250); g.fillRect(-52, -228, 104, 9); g.restore();
+        g.fillStyle = ink;
+        g.fillRect(-.024, .205, .068, .1);
+        g.fillStyle = '#dfe9e4'; g.fillRect(-.019, .21, .058, .09); g.fillStyle = L.trim; g.fillRect(-.013, .272, .046, .02);
+      }
+    });
+    page(1, () => {
+      if (def.id === 'christian') picture(-.075, .42, .15, .17, .9);
+      if (def.id === 'nikolas') picture(-.085, .50, .17, .43);
+    });
+    return prints[def.id] = { cv, box: BOX };
+  }
+  const tint = L => [L.skin, L.topc, L.pants, L.shoes, L.sole, L.inner || L.topc, mix(L.topc, '#040308', .3), mix(L.top === 'vest' ? L.vest : L.topc, '#ffffff', .03), L.topc, '#cfc6ae', '#15181a', L.trim || '#ffffff'];
+  function body3(g, f, M, light, scale, box) {
+    const L = f.def.look, J = f.J, p = J.p, anim = f.anim || 'idle', z = f.def.size || 1, H = L.solid || L.head, vest = L.top === 'vest';
+    const strum = L.tool === 'guitar' && STRUM.includes(anim), back = L.tool === 'guitar' && !strum && !f.noTool, more = K.options.effects ? 1.5 : 1.15;
+    const px = Math.min(1500, Math.round(SIZE * scale * more)), k = 2 * K.body.U * z / SIZE, h = -J.hip[1], colors = tint(L);
+    if (vest) { colors[5] = L.topc; colors[1] = L.vest; }
+    const m = px / g.canvas.width, part = [Math.floor(box[0] * m), Math.floor(box[1] * m), Math.ceil(box[2] * m), Math.ceil(box[3] * m)], [bx, by, bw, bh] = part;
+    const cv = K.body.draw(M, J.solid, { px, part, view: [k, k, 2 * (OX + p.x * z) / SIZE - 1, 1 - 2 * (OY - h * z) / SIZE], colors, print: printed(f.def), tiled: !!f.def.boss, hold: strum, rim: light.rim, rot: p.rot, unit: px / SIZE,
+      hands: f.open ? ['open', 'open'] : strum ? ['fist', 'open'] : ['fist', 'fist'] });
+    const tile = i => {
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.imageSmoothingQuality = 'high'; g.drawImage(cv, px * i + bx, by, bw, bh, bx / m, by / m, bw / m, bh / m); g.restore();
+    };
+    const turned = draw => {
+      g.save(); g.translate(J.hip[0], J.hip[1]); g.rotate(I.rad(p.rot)); g.translate(-J.hip[0], -J.hip[1]); draw(); g.restore();
+    };
+    const [, fe, fw] = J.farArm, [, ne, nw] = J.nearArm, fa = angle(fe, fw), na = angle(ne, nw);
+    I.pen = .55;
+    chains(g, f, true);
+    turned(() => {
+      if (back) onChest(g, J, () => { g.translate(-22, 78); g.rotate(-.62); g.scale(1.12, 1.12); guitar(g, L); });
+      if (L.tool === 'sticks') stick(g, along(fw, fa, 20), fa + 78);
+    });
+    tile(0);
+    turned(() => {
+      if (back)
+        onChest(g, J, () => {
+          I.lines(g, null, [[-22, 0, 12, 44, 30, 104]], I.LINE, 9); I.lines(g, null, [[-22, 0, 12, 44, 30, 104]], '#4a3a30', 6.4);
+        });
+      const im = K.img('fighters/head-' + f.def.id);
+      I.at(g, J.skull, J.headAng - H.tilt, () => {
+        if (f.def.secret) { g.scale(H.s, H.s); g.translate(0, H.y); crewHead(g, L, f.clock); return; }
+        if (!K.ready(im)) return;
+        g.scale(H.s, H.s); g.drawImage(im, -H.x, -H.y); if (f.def.boss) embers(g, H);
+      });
+    });
+    tile(1); chains(g, f, false);
+    turned(() => {
+      if (strum) {
+        const swing = anim.startsWith('swing'), n = along(nw, na, 18), h2 = along(fw, fa, 16), o = swing ? mid(n, h2, .5) : along(mid(J.hip, J.waist, .9), J.chestAng + 90, 16), a = Math.atan2(h2[0] - o[0], h2[1] - o[1]) * 180 / Math.PI;
+        I.at(g, o, (swing ? p.nb : a) + 180, () => { if (swing) { g.translate(0, -112); g.rotate(Math.PI); } g.scale(1.12, 1.12); guitar(g, L); });
+      }
+      const at = along(nw, na, 20);
+      if (L.tool === 'mic') mic(g, at, na + 74);
+      if (L.tool === 'light') lamp(g, at, na + 8);
+      if (L.tool === 'sticks') stick(g, at, na + 78);
+    });
+    tile(2); I.pen = 1;
+  }
+  const embers = (g, H) => {
+    g.globalCompositeOperation = 'lighter';
+    I.glow(g, 164 - H.x, 312 - H.y, 60, '#ff2a10', .8);
+    I.glow(g, 352 - H.x, 302 - H.y, 52, '#ff2a10', .8); I.glow(g, 260 - H.x, 170 - H.y, 120, '#ff5a14', .28);
+  };
+
   // The part of the canvas a pose fills, in pixels: every joint, and room for heads, hair and guitars
   function extent(J, z, scale, px) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const q of [J.hip, J.neck, ...J.farArm, ...J.nearArm, ...J.farLeg, ...J.nearLeg]) {
       const [x, y] = R.point(J, q); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
     }
-    const pad = 150, at = (v, o) => Math.round(K.clamp(v * z + o * scale, 0, px)), x = at(x0 - pad, OX), y = at(y0 - pad, OY);
+    const pad = J.solid ? 190 : 150, at = (v, o) => Math.round(K.clamp(v * z + o * scale, 0, px)), x = at(x0 - pad, OX), y = at(y0 - pad, OY);
     return [x, y, Math.max(1, at(x1 + pad, OX) - x), Math.max(1, at(y1 + pad, OY) - y)];
   }
   // Lit from behind: a band of the stage's colour along the back and the top, and a cold one in front
@@ -466,10 +593,10 @@
     const g = f.cv.getContext('2d'), z = (f.def.size || 1) * scale;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px);
     g.setTransform(z, 0, 0, z, OX * scale, OY * scale);
-    chains(g, f, true); body(g, f); chains(g, f, false);
-    const part = extent(f.J, z, scale, px);
-    band(f.cv, g, part, light.rim, 3.4 * scale, 2.4 * scale, .9);
-    if (K.options.effects) band(f.cv, g, part, '#dfe8ff', -2.4 * scale, 2 * scale, .28);
+    const M = f.J.solid && K.body.model(f.def.id);
+    const part = extent(f.J, z, scale, px); if (M) body3(g, f, M, light, scale, part); else { chains(g, f, true); body(g, f); chains(g, f, false); }
+    band(f.cv, g, part, light.rim, (M ? 1.9 : 3.4) * scale, (M ? 1.4 : 2.4) * scale, .9);
+    if (K.options.effects) band(f.cv, g, part, '#dfe8ff', (M ? -1.6 : -2.4) * scale, (M ? 1.3 : 2) * scale, .28);
     g.save(); g.setTransform(scale, 0, 0, scale, 0, 0); g.globalCompositeOperation = 'source-atop';
     const d = g.createLinearGradient(0, OY - 260, 0, OY);
     d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, light.shade); g.fillStyle = d; g.fillRect(0, 0, SIZE, SIZE);
@@ -485,6 +612,6 @@
   // A fighter outside a fight, for the screens: { def, anim, t }
   R.model = (def, anim = 'idle') => ({ def, anim, now: K.motion.fresh(), clock: 0, J: null });
   R.step = (m, speed = .3) => {
-    m.clock++; K.motion.follow(m.now, K.motion.at(m.anim, m.clock), speed); m.J = R.solve(m.now); R.swing(m, 0, 0); return m;
+    m.clock++; K.motion.follow(m.now, K.motion.at(m.anim, m.clock), speed); m.J = R.solve(m.now, m.def); R.swing(m, 0, 0); return m;
   };
 })();

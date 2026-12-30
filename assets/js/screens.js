@@ -75,15 +75,20 @@
   }
 
   // ── Loading and title ─────────────────────────────────
+  let loaded = 0, toLoad = 1;
   S.loading = {
     enter() {
-      const fonts = document.fonts ? Promise.all(['400 40px "New Rocker"', 'italic 800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f).catch(() => {}))) : 0;
-      Promise.all([K.load(['kombat-logo', ...HEADS, ...FACES, ...K.CLOTH, ...K.stageFiles(K.STAGES[0])]), fonts]).then(() => {
+      const fonts = document.fonts ? ['400 40px "New Rocker"', 'italic 800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f).catch(() => {})) : [];
+      const pictures = ['kombat-logo', ...HEADS, ...FACES, 'fighters/skin-caos', 'fighters/print-christian', 'fighters/print-nikolas', ...(K.body.can() ? [] : K.CLOTH), ...K.stageFiles(K.STAGES[0])];
+      const all = [...fonts, ...pictures.map(p => K.load([p])), ...K.BAND.map(f => K.body.load(f.id).wait)]; toLoad = all.length;
+      Promise.all(all.map(p => Promise.resolve(p).then(() => { loaded++; }))).then(() => {
         if (G.scene === 'loading') G.go(G.first || 'title');
+        [K.SECRET, K.BOSS].forEach(f => K.body.load(f.id));
       });
     },
     step() {}, draw(g) {
       g.fillStyle = '#050206'; g.fillRect(0, 0, W, H); U.text(g, tx('loading'), W / 2, H / 2, 30, { align: 'center', color: '#8a6a5a' });
+      g.fillStyle = '#241016'; g.fillRect(W / 2 - 150, H / 2 + 34, 300, 5); g.fillStyle = '#ff6a1e'; g.fillRect(W / 2 - 150, H / 2 + 34, 300 * loaded / toLoad, 5);
     },
   };
   const logo = new Image(); logo.src = document.body.dataset.logo || '';

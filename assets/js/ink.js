@@ -72,6 +72,7 @@
     }
     return hatch;
   };
+  I.pen = 1;                                            // how thick every line is: thinner beside the comic bodies
   I.paint = (g, path, color, { line = 4.5, far = 0, soft = 1, glow = .5, fade, skin = false } = {}) => {
     const base = far ? mix(color, '#050409', far) : color;
     let ink = I.LINE;
@@ -79,10 +80,10 @@
       ink = g.createLinearGradient(...fade[0], ...fade[1]);
       ink.addColorStop(0, 'rgba(8,7,11,0)'); ink.addColorStop(.35, 'rgba(8,7,11,.25)'); ink.addColorStop(1, I.LINE);
     }
-    if (line) { g.strokeStyle = ink; g.lineWidth = line; g.lineJoin = 'round'; g.stroke(path); }
+    if (line) { g.strokeStyle = ink; g.lineWidth = line * I.pen; g.lineJoin = 'round'; g.stroke(path); }
     g.save(); g.clip(path);
     g.fillStyle = mix(base, '#040308', .5); g.fill(path);
-    if (!skin && soft === 1 && line > 3.6) { g.globalAlpha = .55; g.fillStyle = hatching(g); g.fill(path); g.globalAlpha = 1; }
+    if (!skin && soft === 1 && line > 3.6 && I.pen === 1) { g.globalAlpha = .55; g.fillStyle = hatching(g); g.fill(path); g.globalAlpha = 1; }
     g.translate(7 * soft, -5 * soft); g.fillStyle = base; g.fill(path);
     g.translate(9 * soft, -7 * soft); g.globalAlpha = glow; g.fillStyle = mix(base, '#ffffff', .2); g.fill(path);
     g.restore();

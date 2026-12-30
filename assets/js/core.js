@@ -73,6 +73,7 @@
     if (!images[path]) { const im = images[path] = new Image(); im.decoding = 'async'; im.src = base + path + '.webp'; }
     return images[path];
   };
+  K.url = path => base + '../' + path;
   K.ready = im => !!im && im.complete && im.naturalWidth > 0;
   K.load = paths => Promise.all(paths.map(p => { const im = K.img(p); return im.decode ? im.decode().catch(() => {}) : null; }));
 })();

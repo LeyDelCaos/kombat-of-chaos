@@ -60,15 +60,15 @@ the how-to on an iPhone or iPad.
 
 ## Structure
 
-Plain JavaScript, canvas and one WebGL shader, no libraries, built by GitHub Pages with
-Jekyll. The scripts load in this order and share `window.Kombat`:
+Plain JavaScript, canvas and WebGL, no libraries, built by GitHub Pages with Jekyll. The scripts load in this order and share `window.Kombat`:
 
 ```
 assets/js/core.js        measures, maths, the page's text, the options and the pictures
 assets/js/ink.js         the pen: ink outlines, painted light and glows
 assets/js/fighters.js    who fights: looks, numbers and moves
 assets/js/poses.js       the poses and animations of the skeleton
-assets/js/rig.js         the bodies: skeleton, clothes, instruments, hair, light from behind
+assets/js/body.js        the bodies in three dimensions, inked like a comic (WebGL 2)
+assets/js/rig.js         the fighters put together: skeleton, heads, instruments, hair, light from behind
 assets/js/stages.js      the stages: the shader that moves the covers, and what each one adds
 assets/js/effects.js     sparks, shockwaves, projectiles, and fighters that come apart
 assets/js/audio.js       sounds and the metal themes (Web Audio API, with no files)
@@ -90,12 +90,27 @@ _pages/lang/<lang>/      the game and its manifest in each other language (es â†
 assets/css/kombat.css    the picture, the touch pad and the turn-your-phone pop-up
 assets/fonts/            New Rocker and Barlow Condensed, with their license
 assets/img/fighters/     portraits and heads of the fighters, and the cloth and prints they wear
+assets/models/           the fighters' bodies and clothes, one file each
+_models/                 the scripts that make them (not part of the site)
 assets/img/stages/       the covers made wide (<stage>.webp), what moves in each (<stage>-map.webp) and the floors
 assets/img/icons/        the app's icons
 assets/img/kombat-logo.webp the game's logo
 ```
 
 In a `-map.webp`, red is how near each part is, green is what flows and blue is what glows.
+
+Each fighter is a real human body, dressed with cloth that Blender let fall on it in three
+positions; the game blends them as arms and legs bend, and draws the result with hard light,
+black shadows and thin ink lines. Without WebGL 2 the fighters are drawn flat. To make the
+models again, with a clone of [MakeHuman](https://github.com/makehumancommunity/makehuman):
+
+```
+pip install bpy numpy
+cd _models
+MAKEHUMAN=path/to/makehuman python3 dress.py misael
+MAKEHUMAN=path/to/makehuman python3 pack.py misael
+```
+
 The version is `VERSION` at the top of `assets/js/core.js`. `_config.yml` explains how to add
 another language.
 
@@ -107,6 +122,8 @@ another language.
   (Beffect, 2008).
 - The fighters' faces and the folds of their clothes come from the band's 2026 photo, repainted
   as a comic.
+- The bodies start from the human mesh of [MakeHuman](http://www.makehumancommunity.org), given
+  to the public domain (CC0).
 - Arcade portraits of version 1: Rafael Oteiza
   ([RafaOteiza](https://github.com/RafaOteiza)), used with his permission.
 - Fonts: New Rocker (Impallari Type) and Barlow Condensed (The Barlow Project Authors), under

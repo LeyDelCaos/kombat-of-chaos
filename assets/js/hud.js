@@ -55,12 +55,13 @@
   // A portrait over its fighter's colour. Deivid21 has no photo: his own drawn head stands in
   const heads = {};
   function drawnHead(def) {
-    if (!heads[def.id]) {
+    if (!heads[def.id] || heads[def.id].flat && K.body.model(def.id)) {
       const m = K.rig.model(def, 'idle0');
       for (let i = 0; i < 40; i++) K.rig.step(m, 1);
       K.rig.paint(m, { rim: def.aura, shade: 'rgba(0,0,0,0)' }, 2.4);
-      const c = heads[def.id] = K.canvas(420, 420), n = K.rig.point(m.J, m.J.neck), k = m.cv.width / K.rig.SIZE, z = def.size || 1;
-      c.getContext('2d').drawImage(m.cv, (K.rig.OX + (n[0] - 62) * z) * k, (K.rig.OY + (n[1] - 100) * z) * k, 142 * z * k, 142 * z * k, 0, 0, 420, 420);
+      const c = heads[def.id] = K.canvas(420, 420), k = m.cv.width / K.rig.SIZE;
+      const n = K.rig.point(m.J, m.J.skull || m.J.neck), [x, y, w] = m.J.skull ? [n[0] - 52, n[1] - 62, 112] : [n[0] - 62, n[1] - 100, 142];
+      c.getContext('2d').drawImage(m.cv, (K.rig.OX + x) * k, (K.rig.OY + y) * k, w * k, w * k, 0, 0, 420, 420); c.flat = !m.J.skull;
     }
     return heads[def.id];
   }
