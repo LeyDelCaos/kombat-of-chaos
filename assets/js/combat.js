@@ -29,15 +29,15 @@
   // level: high | mid | low | over (blocked standing only) · stun: frames the rival is held · push: how far they slide
   // next: the move that follows on another punch · cancel: a special can follow · launch, trip: how the rival falls
   const MOVES = {
-    jab: { poses: ['jab0', 'jab1'], start: 4, active: 3, recover: 9, dmg: 4, box: [10, 150, 225, 70], level: 'high', stun: 17, push: 5, next: 'cross', cancel: true },
-    cross: { poses: ['cross0', 'cross1'], start: 6, active: 3, recover: 11, dmg: 5, box: [10, 160, 215, 80], level: 'high', stun: 20, push: 6, next: 'hook', cancel: true, step: 3 },
-    hook: { poses: ['hook0', 'hook1'], start: 9, active: 4, recover: 17, dmg: 8, box: [10, 165, 205, 90], level: 'mid', stun: 25, push: 11, cancel: true, sfx: 'heavy', step: 4, hard: 1 },
-    kick: { poses: ['kick0', 'kick1'], start: 9, active: 4, recover: 16, dmg: 8, box: [20, 185, 170, 90], level: 'mid', stun: 22, push: 11, cancel: true, hard: 1 },
+    jab: { poses: ['jab0', 'jab1'], start: 4, active: 3, recover: 9, dmg: 4, box: [10, 178, 225, 110], level: 'high', stun: 17, push: 5, next: 'cross', cancel: true },
+    cross: { poses: ['cross0', 'cross1'], start: 6, active: 3, recover: 11, dmg: 5, box: [10, 182, 215, 110], level: 'high', stun: 20, push: 6, next: 'hook', cancel: true, step: 3 },
+    hook: { poses: ['hook0', 'hook1'], start: 9, active: 4, recover: 17, dmg: 8, box: [10, 188, 205, 100], level: 'mid', stun: 25, push: 11, cancel: true, sfx: 'heavy', step: 4, hard: 1 },
+    kick: { poses: ['kick0', 'kick1'], start: 9, active: 4, recover: 16, dmg: 8, box: [20, 200, 170, 110], level: 'mid', stun: 22, push: 11, cancel: true, hard: 1 },
     axe: { poses: ['axe0', 'axe1'], start: 18, active: 4, recover: 17, dmg: 10, box: [20, 165, 60, 290], level: 'over', stun: 26, push: 8, trip: true, sfx: 'heavy', hard: 1, step: 3 },
-    sweep: { poses: ['sweep0', 'sweep1'], start: 8, active: 4, recover: 19, dmg: 6, box: [10, 200, 0, 70], level: 'low', stun: 18, push: 6, trip: true, low: true },
+    sweep: { poses: ['sweep0', 'sweep1'], start: 8, active: 4, recover: 19, dmg: 6, box: [10, 210, 0, 70], level: 'low', stun: 18, push: 6, trip: true, low: true },
     upper: { poses: ['upper0', 'upper1'], start: 7, active: 6, recover: 25, dmg: 11, box: [0, 125, 90, 370], level: 'mid', stun: 30, push: 5, launch: -19, cancel: true, sfx: 'heavy', low: true, hard: 1.4 },
-    airkick: { poses: ['airkick', 'airkick'], start: 5, active: 40, recover: 0, dmg: 8, box: [0, 150, 30, 150], level: 'over', stun: 22, push: 8, air: true },
-    airpunch: { poses: ['airpunch', 'airpunch'], start: 4, active: 40, recover: 0, dmg: 7, box: [0, 135, 90, 150], level: 'over', stun: 20, push: 6, air: true },
+    airkick: { poses: ['airkick', 'airkick'], start: 5, active: 40, recover: 0, dmg: 8, box: [0, 180, 30, 150], level: 'over', stun: 22, push: 8, air: true },
+    airpunch: { poses: ['airpunch', 'airpunch'], start: 4, active: 40, recover: 0, dmg: 7, box: [0, 158, 90, 150], level: 'over', stun: 20, push: 6, air: true },
     grab: { poses: ['grab0', 'grab0'], start: 6, active: 2, recover: 20, grab: true },
   };
   K.MOVES = MOVES;

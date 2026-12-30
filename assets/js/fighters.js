@@ -34,7 +34,7 @@
     { id: 'misael', name: 'MISAEL', eyes: .5, role: 'voice', aura: '#3c8cff', stage: 'un-nuevo-origen',
       stats: { speed: 1.02, power: 1.03, guard: 1.03, reach: 1 },
       look: { top: 'jacket', topc: '#2f4f9e', trim: '#dfe6f5', pants: '#30323d', shoes: '#1d1e26', sole: '#d9d9de', skin: '#dba274', build: 1.04, tool: 'mic', head: { s: .4, x: 92, y: 212, tilt: 4 }, solid: { s: .335, x: 100, y: 142, tilt: 3 } },
-      s1: { kind: 'shot', shape: 'wave', speed: 15, dmg: 11, w: 80, h: 130, y: 230, start: 13, recover: 19, pose: 'scream' },
+      s1: { kind: 'shot', shape: 'wave', speed: 15, dmg: 11, w: 80, h: 130, y: 262, start: 13, recover: 19, pose: 'scream' },
       s2: { kind: 'burst', shape: 'growl', dmg: 13, w: 270, h: 340, x: -50, start: 10, active: 12, recover: 20, launch: true, pose: 'growl' },
       super: 'voice', final: 'scream' },
     { id: 'christian', name: 'CHRISTIAN', eyes: .33, role: 'guitar', aura: '#ff3a30', stage: 'tierra-bendita',
@@ -58,7 +58,7 @@
     { id: 'nikolas', name: 'NIKOLAS', eyes: .35, role: 'drums', aura: '#ffc83a', stage: 'beffect',
       stats: { speed: 1.08, power: .97, guard: .97, reach: .98 },
       look: { top: 'vest', topc: '#2b2c36', vest: '#25345f', print: 'photo', at: [-15, 16, 38, 98], pants: '#33446a', cargo: true, shoes: '#26262e', sole: '#c9c5bb', skin: '#c98f68', build: 1.05, watch: true, tool: 'sticks', toolc: '#e6cf9a', head: { s: .37, x: 98, y: 214, tilt: 2 }, solid: { s: .315, x: 104, y: 140, tilt: 2 } },
-      s1: { kind: 'shot', shape: 'sticks', speed: 15, dmg: 5, w: 70, h: 60, y: 235, start: 12, recover: 20, hits: 2, back: true, pose: 'drum' },
+      s1: { kind: 'shot', shape: 'sticks', speed: 15, dmg: 5, w: 70, h: 60, y: 252, start: 12, recover: 20, hits: 2, back: true, pose: 'drum' },
       s2: { kind: 'rush', shape: 'blast', speed: 9, frames: 26, dmg: 2.8, every: 5, w: 120, h: 170, y: 120, start: 8, recover: 20, pose: 'blast' },
       super: 'blast', final: 'hammer' },
   ];
@@ -66,14 +66,14 @@
   const SECRET = { id: 'deivid', name: 'DEIVID21', eyes: .4, role: 'light', aura: '#3cff8c', stage: 'instintivo', secret: true,
     stats: { speed: 1.1, power: 1.07, guard: 1.01, reach: 1 },
     look: { top: 'tee', topc: '#22302c', trim: '#3cff8c', print: 'd21', printc: '#3cff8c', pants: '#2c2f33', cargo: true, belt: true, shoes: '#1f2422', sole: '#3cff8c', skin: '#d3a07e', build: .99, tool: 'light', head: { s: 1.05, tilt: 0 }, solid: { s: .84, x: 0, y: 30, tilt: 0 } },
-    s1: { kind: 'shot', shape: 'beam', speed: 25, dmg: 8, w: 170, h: 26, y: 255, start: 15, recover: 24, pose: 'aim' },
+    s1: { kind: 'shot', shape: 'beam', speed: 25, dmg: 8, w: 170, h: 26, y: 308, start: 15, recover: 24, pose: 'aim' },
     s2: { kind: 'teleport', shape: 'blackout', start: 12, recover: 5, pose: 'aim' },
     super: 'light', final: 'blackout' };
   // The final boss: the creature on the cover of Un Nuevo Origen
   const BOSS = { id: 'caos', name: 'EL CAOS', eyes: .36, role: 'boss', aura: '#ff4a14', stage: 'origen', boss: true,
     stats: { speed: .92, power: 1.18, guard: 1.25, reach: 1.14 }, size: 1.17,
     look: { top: 'caos', topc: '#5a5440', trim: '#ff6a1e', pants: '#4a4434', shoes: '#2c281f', sole: '#2c281f', skin: '#4a4434', tool: 'claws', head: { s: .26, x: 270, y: 372, tilt: -4 }, solid: { s: .23, x: 262, y: 262, tilt: -4 } },
-    s1: { kind: 'shot', shape: 'fire', speed: 12, dmg: 11, w: 90, h: 90, y: 230, start: 18, recover: 24, pose: 'scream' },
+    s1: { kind: 'shot', shape: 'fire', speed: 12, dmg: 11, w: 90, h: 90, y: 275, start: 18, recover: 24, pose: 'scream' },
     s2: { kind: 'pillar', shape: 'lava', dmg: 13, w: 130, h: 460, start: 30, active: 14, recover: 20, launch: true, pose: 'slap' },
     super: 'chaos', final: 'origin' };
 
