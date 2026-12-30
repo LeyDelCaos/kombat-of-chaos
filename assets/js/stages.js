@@ -285,6 +285,8 @@ void main(){
       const im = K.img('stages/' + s.id); if (K.ready(im)) g.drawImage(im, -105 - cam * .2, -26, 1490, 566);
       const d = g.createLinearGradient(0, K.HORIZON, 0, H), [r, q, b] = s.ground.map(v => v * 255 | 0);
       d.addColorStop(0, `rgb(${r},${q},${b})`); d.addColorStop(1, '#060406'); g.fillStyle = d; g.fillRect(0, K.HORIZON, W, H);
+      const [fr, fg, fb] = s.fog.map(v => v * 255 | 0), m = g.createLinearGradient(0, K.HORIZON - 90, 0, K.HORIZON + 90);  // mist where they meet
+      m.addColorStop(0, `rgba(${fr},${fg},${fb},0)`); m.addColorStop(.5, `rgba(${fr},${fg},${fb},.8)`); m.addColorStop(1, `rgba(${fr},${fg},${fb},0)`); g.fillStyle = m; g.fillRect(0, K.HORIZON - 90, W, 180);
     }
     EXTRA[s.id]?.back?.(g, cam, t, beat);
   };
