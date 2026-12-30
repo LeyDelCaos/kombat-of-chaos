@@ -19,26 +19,69 @@
 page:
   title: Kombat of Chaos
   # The installed app's description (manifest.webmanifest)
-  app: 'The hidden arcade fighting game of Ley del Caos.'
-  description: A secret.
-
+  app: 'The hidden fighting game of Ley del Caos.'
+  description: 'A secret.'
 
 # The pop-up on a phone held upright
 rotate:
   title: 'Turn your phone'
   text: 'It plays better sideways'
   ok: 'Keep it like this'
-# The screens' text, drawn in capitals by the game's pixel font
+
+# The screens' text (assets/js/screens.js and hud.js)
 screens:
-  of_chaos: 'of Chaos'
-  insert_coin: 'Insert coin'
+  # Menus and options
+  loading: 'Loading'
   press_start: 'Press start'
-  one_player: '1 player'
-  two_players: '2 players'
+  arcade: 'Arcade'
+  versus: '2 players'
+  training: 'Training'
   how_to_play: 'How to play'
+  options: 'Options'
   exit: 'Back to the site'
+  install: 'Install app'
+  credits: 'Credits'
+  back: 'Back'
+  level: 'Difficulty'
+  easy: 'Easy'
+  normal: 'Normal'
+  hard: 'Hard'
+  chaos_level: 'Chaos'
+  music: 'Music'
+  sound: 'Sound'
+  effects: 'Effects'
+  high: 'High'
+  low: 'Low'
+  shake: 'Screen shake'
+  turned_on: 'On'
+  turned_off: 'Off'
+  muted: 'Muted (M)'
+  # Choosing fighters and stages
   select: 'Choose your fighter'
+  select_stage: 'Choose the stage'
+  stage_word: 'Stage'
   your_destiny: 'Your destiny'
+  p1: 'P1'
+  p2: 'P2'
+  speed: 'Speed'
+  power: 'Power'
+  guard: 'Guard'
+  moves_title: 'Moves'
+  key_special: 'Special'
+  key_down_special: 'Down + special'
+  key_power_full: 'Block + special, full meter'
+  key_finisher: 'In the last round: down + special'
+  hint_select: 'Left / right: choose · Punch: confirm · Kick: back'
+  hint_stage: 'Left / right: choose · Punch: confirm'
+  locked: 'A secret fighter is waiting'
+  unlocked: 'Secret fighter unlocked: Deivid21'
+  role_voice: 'Voice'
+  role_guitar: 'Guitar'
+  role_bass: 'Bass'
+  role_drums: 'Drums'
+  role_light: 'Lights'
+  role_boss: 'The end'
+  # In a fight
   round: 'Round'
   fight: 'Fight!'
   ko: 'K.O.'
@@ -46,36 +89,125 @@ screens:
   wins: 'wins'
   perfect: 'Total chaos'
   finish_it: 'End it!'
-  finisher: 'Caos final'
+  finisher: 'Caos Final'
   finisher_hint: 'Down + special'
+  super: 'Caos Total'
+  super_ready: 'Caos Total ready'
+  chaos: 'Chaos'
+  hits: 'hits'
+  damage: 'damage'
+  first_blood: 'First blood'
+  counter: 'Counter'
+  breaker: 'Breaker'
+  break_hint: 'Block + special: breaker'
+  best: 'Best'
+  # Between fights
+  pause: 'Pause'
+  resume: 'Resume'
+  rival: 'Rival'
+  dummy_stand: 'Stands'
+  dummy_crouch: 'Crouches'
+  dummy_jump: 'Jumps'
+  dummy_block: 'Blocks'
+  dummy_fight: 'Fights'
+  reset: 'Reset'
+  move_list: 'Move list'
+  change_fighter: 'Change fighter'
+  quit: 'Main menu'
+  rematch: 'Rematch'
   continue: 'Continue?'
   game_over: 'Game over'
   congrats: 'Chaos is yours'
-  unlocked: 'Secret fighter unlocked: Deivid21'
-  locked: 'A secret fighter is waiting'
-  role_voice: 'Voice'
-  role_guitar: 'Guitar'
-  role_bass: 'Bass'
-  role_drums: 'Drums'
-  role_light: 'Lights'
-  role_boss: 'The end'
-  install: 'Install app'
-  install_apple:
-    - 'ON AN IPHONE OR IPAD, IN SAFARI:'
-    - 'TAP SHARE'
-    - 'THEN ADD TO HOME SCREEN'
-    - 'IT OPENS FULL SCREEN, EVEN OFFLINE'
-  howto:
-    - 'P1: W A S D MOVE · J PUNCH · K KICK'
-    - 'L BLOCK · I SPECIAL · ENTER START'
-    - 'P2: ARROWS · NUMPAD 1 2 3 5'
-    - 'DOWN + PUNCH: UPPERCUT'
-    - 'DOWN + KICK: LOW KICK'
-    - 'DOWN + BLOCK: LOW BLOCK'
-    - 'AT THE END: DOWN + SPECIAL = CAOS FINAL'
-    - 'M: SOUND · ESC: BACK TO THE SITE'
-    - 'FAN HOMAGE. MORTAL KOMBAT IS A WARNER BROS. TRADEMARK'
+  # Endings, and how to install it on an iPhone or iPad
   ending:
-    - 'EL CAOS HAS FALLEN.'
-    - 'LEY DEL CAOS STANDS.'
-    - 'THANK YOU FOR PLAYING.'
+    - 'El Caos has fallen.'
+    - 'Ley del Caos stands.'
+    - 'Thank you for playing.'
+  install_apple:
+    - 'On an iPhone or iPad, in Safari:'
+    - 'tap Share'
+    - 'then Add to Home Screen'
+    - 'It opens full screen, even offline'
+  # Help. In list_moves, $0 to $3 stand for the fighter's own moves, below
+  help_keys: 'Controls'
+  help_fight: 'How to fight'
+  hint_pages: 'Left / right: page · Punch: back'
+  howto_keys:
+    - ['', 'Player 1', 'Player 2', 'Gamepad']
+    - ['Move, jump, crouch', 'W A S D', 'Arrows', 'Stick']
+    - ['Punch', 'J', 'Num 1 or ,', 'A']
+    - ['Kick', 'K', 'Num 2 or .', 'B']
+    - ['Block', 'L', 'Num 3 or /', 'X, L']
+    - ['Special', 'I', 'Num 5 or ;', 'Y']
+    - ['Block + special', 'O', 'Num 6 or ''', 'R']
+    - ['Pause', 'Enter', 'Num Enter', 'Start']
+    - ['Sound on / off', 'M', '', '']
+  howto_fight:
+    - ['Chains', 'Punch, punch, punch. After a blow lands, a kick or a special can follow.']
+    - ['Launch', 'Down + punch sends the rival up: keep hitting before they land.']
+    - ['Block', 'Hold it. Down + block stops low blows; stand up against blows from above.']
+    - ['Throw', 'Forward + punch, up close. It goes through a block.']
+    - ['Run, hop back', 'Tap forward or back twice.']
+    - ['Chaos meter', 'It fills as you give and take blows. It has three parts.']
+    - ['One part', 'Block + special: a stronger special.']
+    - ['Two parts', 'While you are being hit, block + special: breaker.']
+    - ['Three parts', 'Block + special: Caos Total.']
+    - ['Caos Final', 'When the last round is won: down + special.']
+  list_moves:
+    - ['Punch, cross, hook', 'Punch, punch, punch']
+    - ['Uppercut', 'Down + punch']
+    - ['Roundhouse', 'Kick']
+    - ['Axe kick (from above)', 'Forward + kick']
+    - ['Sweep', 'Down + kick']
+    - ['Throw', 'Forward + punch, close']
+    - ['$0', 'Special']
+    - ['$1', 'Down + special']
+    - ['Stronger special', 'Block + special']
+    - ['$2', 'Block + special, full meter']
+    - ['$3', 'Down + special, at the end']
+  # Each fighter's own moves: special, down + special, Caos Total, Caos Final
+  moves:
+    misael:
+      - 'Shockwave'
+      - 'Growl'
+      - 'Voice of Chaos'
+      - 'Last Scream'
+    christian:
+      - 'Lightning Riff'
+      - 'Red Swing'
+      - 'Electric Storm'
+      - 'Discharge'
+    daniel:
+      - 'Dissonance'
+      - 'Tremolo'
+      - 'Wall of Sound'
+      - 'Feedback'
+    eduardo:
+      - 'Sub Quake'
+      - 'Slap'
+      - 'Tectonic Low'
+      - 'The Fault'
+    nikolas:
+      - 'Flying Sticks'
+      - 'Blast Beat'
+      - 'Double Kick'
+      - 'Last Blast'
+    deivid:
+      - 'Beam'
+      - 'Strobe'
+      - 'Full Rig'
+      - 'Blackout'
+    caos:
+      - 'Hellfire'
+      - 'Eruption'
+      - 'Un Nuevo Origen'
+      - 'The Claw'
+  # The credits page: a heading and its line
+  credits_text:
+    - ['Idea and game', 'Deivid Ignacio Parra (Deivid21), for Ley del Caos']
+    - ['The band', 'Misael Parra · Christian Román · Daniel Soto · Eduardo Correa · Nikolas Guzmán']
+    - ['Stages, from the covers by', 'Eduardo Correa · Diego Castillo (Material Grotesco) · Danilo Valdivia Mayor (Beffect, 2008)']
+    - ['Portraits of 1.x', 'Rafael Oteiza']
+    - ['Music and sound', 'Made in the browser for this game']
+    - ['Fonts', 'New Rocker (Impallari Type) · Barlow Condensed (The Barlow Project Authors), SIL OFL']
+    - ['A fan homage', 'Mortal Kombat is a trademark of Warner Bros. Entertainment Inc.; this game is not affiliated with it']

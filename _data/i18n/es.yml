@@ -19,26 +19,69 @@
 page:
   title: Kombat of Chaos
   # The installed app's description (manifest.webmanifest)
-  app: 'El juego de pelea arcade escondido de Ley del Caos.'
-  description: Un secreto.
-
+  app: 'El juego de pelea escondido de Ley del Caos.'
+  description: 'Un secreto.'
 
 # The pop-up on a phone held upright
 rotate:
   title: 'Gira tu teléfono'
   text: 'Se juega mejor en horizontal'
   ok: 'Seguir así'
-# The screens' text, drawn in capitals by the game's pixel font
+
+# The screens' text (assets/js/screens.js and hud.js)
 screens:
-  of_chaos: 'of Chaos'
-  insert_coin: 'Inserte moneda'
+  # Menus and options
+  loading: 'Cargando'
   press_start: 'Presiona start'
-  one_player: '1 jugador'
-  two_players: '2 jugadores'
+  arcade: 'Arcade'
+  versus: '2 jugadores'
+  training: 'Entrenamiento'
   how_to_play: 'Cómo jugar'
+  options: 'Opciones'
   exit: 'Volver al sitio'
+  install: 'Instalar app'
+  credits: 'Créditos'
+  back: 'Volver'
+  level: 'Dificultad'
+  easy: 'Fácil'
+  normal: 'Normal'
+  hard: 'Difícil'
+  chaos_level: 'Caos'
+  music: 'Música'
+  sound: 'Sonido'
+  effects: 'Efectos'
+  high: 'Altos'
+  low: 'Bajos'
+  shake: 'Temblor'
+  turned_on: 'Sí'
+  turned_off: 'No'
+  muted: 'Silencio (M)'
+  # Choosing fighters and stages
   select: 'Elige tu luchador'
+  select_stage: 'Elige el escenario'
+  stage_word: 'Escenario'
   your_destiny: 'Tu destino'
+  p1: 'J1'
+  p2: 'J2'
+  speed: 'Velocidad'
+  power: 'Fuerza'
+  guard: 'Defensa'
+  moves_title: 'Movimientos'
+  key_special: 'Especial'
+  key_down_special: 'Abajo + especial'
+  key_power_full: 'Bloqueo + especial, medidor lleno'
+  key_finisher: 'En el último round: abajo + especial'
+  hint_select: 'Izquierda / derecha: elegir · Golpe: confirmar · Patada: volver'
+  hint_stage: 'Izquierda / derecha: elegir · Golpe: confirmar'
+  locked: 'Un luchador secreto espera'
+  unlocked: 'Luchador secreto desbloqueado: Deivid21'
+  role_voice: 'Voz'
+  role_guitar: 'Guitarra'
+  role_bass: 'Bajo'
+  role_drums: 'Batería'
+  role_light: 'Luces'
+  role_boss: 'El fin'
+  # In a fight
   round: 'Round'
   fight: '¡A pelear!'
   ko: 'K.O.'
@@ -46,36 +89,125 @@ screens:
   wins: 'gana'
   perfect: 'Caos total'
   finish_it: '¡Acábalo!'
-  finisher: 'Caos final'
+  finisher: 'Caos Final'
   finisher_hint: 'Abajo + especial'
+  super: 'Caos Total'
+  super_ready: 'Caos Total listo'
+  chaos: 'Caos'
+  hits: 'golpes'
+  damage: 'daño'
+  first_blood: 'Primera sangre'
+  counter: 'Contragolpe'
+  breaker: 'Ruptura'
+  break_hint: 'Bloqueo + especial: ruptura'
+  best: 'Mejor'
+  # Between fights
+  pause: 'Pausa'
+  resume: 'Seguir'
+  rival: 'Rival'
+  dummy_stand: 'Quieto'
+  dummy_crouch: 'Agachado'
+  dummy_jump: 'Salta'
+  dummy_block: 'Bloquea'
+  dummy_fight: 'Pelea'
+  reset: 'Reiniciar'
+  move_list: 'Lista de movimientos'
+  change_fighter: 'Cambiar luchador'
+  quit: 'Menú principal'
+  rematch: 'Revancha'
   continue: '¿Continuar?'
   game_over: 'Fin del juego'
   congrats: 'El caos es tuyo'
-  unlocked: 'Luchador secreto desbloqueado: Deivid21'
-  locked: 'Un luchador secreto espera'
-  role_voice: 'Voz'
-  role_guitar: 'Guitarra'
-  role_bass: 'Bajo'
-  role_drums: 'Batería'
-  role_light: 'Luces'
-  role_boss: 'El fin'
-  install: 'Instalar app'
-  install_apple:
-    - 'EN IPHONE O IPAD, EN SAFARI:'
-    - 'TOCA COMPARTIR'
-    - 'Y LUEGO AGREGAR A INICIO'
-    - 'SE ABRE A PANTALLA COMPLETA, INCLUSO SIN CONEXIÓN'
-  howto:
-    - 'J1: W A S D MOVER · J GOLPE · K PATADA'
-    - 'L BLOQUEO · I ESPECIAL · ENTER START'
-    - 'J2: FLECHAS · TECLADO NUMÉRICO 1 2 3 5'
-    - 'ABAJO + GOLPE: GANCHO'
-    - 'ABAJO + PATADA: PATADA BAJA'
-    - 'ABAJO + BLOQUEO: BLOQUEO BAJO'
-    - 'AL FINAL: ABAJO + ESPECIAL = CAOS FINAL'
-    - 'M: SONIDO · ESC: VOLVER AL SITIO'
-    - 'HOMENAJE DE FANS. MORTAL KOMBAT ES MARCA DE WARNER BROS.'
+  # Endings, and how to install it on an iPhone or iPad
   ending:
-    - 'EL CAOS HA CAÍDO.'
-    - 'LEY DEL CAOS SIGUE EN PIE.'
-    - 'GRACIAS POR JUGAR.'
+    - 'El Caos ha caído.'
+    - 'Ley del Caos sigue en pie.'
+    - 'Gracias por jugar.'
+  install_apple:
+    - 'En iPhone o iPad, en Safari:'
+    - 'toca Compartir'
+    - 'y luego Agregar a inicio'
+    - 'Se abre a pantalla completa, incluso sin conexión'
+  # Help. In list_moves, $0 to $3 stand for the fighter's own moves, below
+  help_keys: 'Controles'
+  help_fight: 'Cómo pelear'
+  hint_pages: 'Izquierda / derecha: página · Golpe: volver'
+  howto_keys:
+    - ['', 'Jugador 1', 'Jugador 2', 'Mando']
+    - ['Mover, saltar, agacharse', 'W A S D', 'Flechas', 'Palanca']
+    - ['Golpe', 'J', 'Num 1 o ,', 'A']
+    - ['Patada', 'K', 'Num 2 o .', 'B']
+    - ['Bloqueo', 'L', 'Num 3 o /', 'X, L']
+    - ['Especial', 'I', 'Num 5 o ;', 'Y']
+    - ['Bloqueo + especial', 'O', 'Num 6 o ''', 'R']
+    - ['Pausa', 'Enter', 'Num Enter', 'Start']
+    - ['Sonido sí / no', 'M', '', '']
+  howto_fight:
+    - ['Cadenas', 'Golpe, golpe, golpe. Si uno conecta, puede seguir una patada o un especial.']
+    - ['Lanzar al aire', 'Abajo + golpe manda arriba al rival: sigue pegando antes de que caiga.']
+    - ['Bloquear', 'Mantenlo. Abajo + bloqueo para golpes bajos; de pie contra los que vienen de arriba.']
+    - ['Agarre', 'Adelante + golpe, de cerca. Atraviesa el bloqueo.']
+    - ['Correr, saltar atrás', 'Toca adelante o atrás dos veces.']
+    - ['Medidor de Caos', 'Se llena al dar y recibir golpes. Tiene tres partes.']
+    - ['Una parte', 'Bloqueo + especial: un especial más fuerte.']
+    - ['Dos partes', 'Mientras te pegan, bloqueo + especial: ruptura.']
+    - ['Tres partes', 'Bloqueo + especial: Caos Total.']
+    - ['Caos Final', 'Al ganar el último round: abajo + especial.']
+  list_moves:
+    - ['Golpe, cruzado, gancho', 'Golpe, golpe, golpe']
+    - ['Gancho ascendente', 'Abajo + golpe']
+    - ['Patada giratoria', 'Patada']
+    - ['Patada de hacha (desde arriba)', 'Adelante + patada']
+    - ['Barrida', 'Abajo + patada']
+    - ['Agarre', 'Adelante + golpe, cerca']
+    - ['$0', 'Especial']
+    - ['$1', 'Abajo + especial']
+    - ['Especial más fuerte', 'Bloqueo + especial']
+    - ['$2', 'Bloqueo + especial, medidor lleno']
+    - ['$3', 'Abajo + especial, al final']
+  # Each fighter's own moves: special, down + special, Caos Total, Caos Final
+  moves:
+    misael:
+      - 'Onda de choque'
+      - 'Gutural'
+      - 'Voz del Caos'
+      - 'Último grito'
+    christian:
+      - 'Riff relámpago'
+      - 'Golpe rojo'
+      - 'Tormenta eléctrica'
+      - 'Descarga'
+    daniel:
+      - 'Disonancia'
+      - 'Trémolo'
+      - 'Muro de sonido'
+      - 'Acople'
+    eduardo:
+      - 'Subgrave'
+      - 'Slap'
+      - 'Bajo tectónico'
+      - 'La falla'
+    nikolas:
+      - 'Baquetas'
+      - 'Blast beat'
+      - 'Doble bombo'
+      - 'Último blast'
+    deivid:
+      - 'Haz de luz'
+      - 'Estrobo'
+      - 'Parrilla completa'
+      - 'Apagón'
+    caos:
+      - 'Fuego infernal'
+      - 'Erupción'
+      - 'Un Nuevo Origen'
+      - 'La garra'
+  # The credits page: a heading and its line
+  credits_text:
+    - ['Idea y juego', 'Deivid Ignacio Parra (Deivid21), para Ley del Caos']
+    - ['La banda', 'Misael Parra · Christian Román · Daniel Soto · Eduardo Correa · Nikolas Guzmán']
+    - ['Escenarios, desde las carátulas de', 'Eduardo Correa · Diego Castillo (Material Grotesco) · Danilo Valdivia Mayor (Beffect, 2008)']
+    - ['Retratos de la 1.x', 'Rafael Oteiza']
+    - ['Música y sonido', 'Hechos en el navegador para este juego']
+    - ['Fuentes', 'New Rocker (Impallari Type) · Barlow Condensed (The Barlow Project Authors), SIL OFL']
+    - ['Homenaje de fans', 'Mortal Kombat es una marca de Warner Bros. Entertainment Inc.; este juego no está afiliado a ella']

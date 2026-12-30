@@ -45,12 +45,9 @@ permalink: /sw.js
 const CACHE = 'kombat-{{ site.time | date: "%s" }}';
 const BASE = '{{ "/" | relative_url }}';
 const FILES = [
-  '', 'es/', 'pt/', 'manifest.webmanifest', 'es/manifest.webmanifest', 'pt/manifest.webmanifest',
-  'assets/js/sprites.js', 'assets/js/audio.js', 'assets/js/game.js', 'assets/css/kombat.css',
-  'assets/img/logo.webp', 'assets/img/favicon.png', 'assets/img/apple-touch-icon.png',
-  'assets/img/icons/icon-192.png', 'assets/img/icons/icon-512.png', 'assets/img/icons/icon-maskable-512.png',
-  'assets/img/portraits/misael.webp', 'assets/img/portraits/christian.webp', 'assets/img/portraits/daniel.webp',
-  'assets/img/portraits/eduardo.webp', 'assets/img/portraits/nikolas.webp',
+  '', 'es/', 'pt/', 'manifest.webmanifest', 'es/manifest.webmanifest', 'pt/manifest.webmanifest', 'assets/css/kombat.css',
+  {% for f in site.static_files %}{% if f.path contains '/assets/' %}{% unless f.path contains '/css/' or f.path contains '.txt' %}'{{ f.path | remove_first: '/' }}',
+  {% endunless %}{% endif %}{% endfor %}
 ].map(f => BASE + f);
 
 self.addEventListener('install', e => {

@@ -15,42 +15,37 @@
  * limitations under the License.
  */
 
-/* Kombat of Chaos: the screen of an arcade cabinet, filling the window */
+/* Kombat of Chaos: the game's fonts, the picture filling the window, and the touch pad */
+@font-face { font-family: "New Rocker"; src: url("../fonts/new-rocker.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../fonts/barlow-condensed-700.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-style: italic; src: url("../fonts/barlow-condensed-800-italic.woff2") format("woff2"); font-display: block; }
+
 html, body.kombat-page { margin: 0; height: 100%; background: #000; overflow: hidden; }
 .kombat-page { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.kombat-cabinet { position: fixed; inset: 0; display: grid; place-items: center; min-height: 0; padding: 0; }
-#kombat {
-  width: min(100vw, calc(100vh * 384 / 224)); height: auto; aspect-ratio: 384 / 224;
-  image-rendering: pixelated; image-rendering: crisp-edges; background: #000;
-}
-/* CRT: scanlines and a soft vignette over the picture */
-.kombat-cabinet::after {
-  content: ""; position: absolute; pointer-events: none;
-  width: min(100vw, calc(100vh * 384 / 224)); aspect-ratio: 384 / 224;
-  background:
-    repeating-linear-gradient(to bottom, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .55) 100%);
-}
+.kombat-cabinet { position: fixed; inset: 0; display: grid; place-items: center; }
+#kombat { display: block; width: min(100vw, calc(100vh * 16 / 9)); width: min(100vw, calc(100dvh * 16 / 9)); height: auto; aspect-ratio: 16 / 9; background: #000; }
 
-/* Touch pad: a d-pad on the left, four buttons on the right, START in the middle */
+/* Touch pad: a stick on the left, the blows on the right, the pause at the top */
 .kombat-pad { display: none; }
 @media (pointer: coarse) {
-  .kombat-pad { display: block; position: fixed; inset: auto 0 0 0; height: 0; z-index: 2; }
+  .kombat-pad { display: block; position: fixed; inset: auto 0 0 0; height: 0; z-index: 2; --u: clamp(44px, min(14.5vh, 13.5vw), 64px); }
   .kombat-pad button {
-    position: absolute; width: 56px; height: 56px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35);
-    background: rgba(40, 0, 0, .45); color: rgba(255, 255, 255, .8); font: 700 16px/1 system-ui, sans-serif; padding: 0;
-    touch-action: none;
+    position: absolute; width: var(--u); height: var(--u); border-radius: 50%; border: 2px solid rgba(255, 255, 255, .38);
+    background: rgba(24, 6, 8, .5); color: rgba(255, 255, 255, .88); font: italic 800 22px/1 "Barlow Condensed", sans-serif; padding: 0; touch-action: none;
   }
-  .kombat-pad button.on { background: rgba(224, 38, 43, .7); }
-  .pad-dir button[data-pad="up"] { left: 70px; bottom: 132px; }
-  .pad-dir button[data-pad="left"] { left: 14px; bottom: 76px; }
-  .pad-dir button[data-pad="right"] { left: 126px; bottom: 76px; }
-  .pad-dir button[data-pad="down"] { left: 70px; bottom: 20px; }
-  .pad-act button[data-pad="punch"] { right: 82px; bottom: 96px; }
-  .pad-act button[data-pad="kick"] { right: 14px; bottom: 128px; }
-  .pad-act button[data-pad="block"] { right: 82px; bottom: 28px; background: rgba(0, 30, 60, .5); }
-  .pad-act button[data-pad="special"] { right: 14px; bottom: 60px; background: rgba(60, 40, 0, .5); }
-  .pad-start { left: 50%; bottom: 16px; transform: translateX(-50%); width: 84px !important; height: 30px !important; border-radius: 15px !important; font-size: 12px !important; }
+  .kombat-pad button.on { background: rgba(224, 58, 32, .8); border-color: #fff; }
+  .pad-stick {
+    position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: 14px; width: calc(var(--u) * 2.5); height: calc(var(--u) * 2.5); border-radius: 50%; touch-action: none;
+    border: 2px solid rgba(255, 255, 255, .3); background: radial-gradient(circle, rgba(24, 6, 8, .25), rgba(24, 6, 8, .55));
+  }
+  .pad-stick span { position: absolute; inset: 27%; border-radius: 50%; background: rgba(255, 255, 255, .26); border: 2px solid rgba(255, 255, 255, .45); pointer-events: none; }
+  .pad-act { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: 12px; }
+  .pad-act button[data-pad="punch"] { right: calc(var(--u) * 2.2); bottom: calc(var(--u) * .95); }
+  .pad-act button[data-pad="kick"] { right: calc(var(--u) * 1.15); bottom: 0; }
+  .pad-act button[data-pad="special"] { right: calc(var(--u) * 1.1); bottom: calc(var(--u) * 1.55); background: rgba(90, 50, 0, .55); }
+  .pad-act button[data-pad="block"] { right: 0; bottom: calc(var(--u) * .75); background: rgba(0, 34, 70, .55); }
+  .pad-act button[data-pad="power"] { right: calc(var(--u) * .02); bottom: calc(var(--u) * 1.95); background: rgba(120, 12, 8, .65); }
+  .kombat-pad .pad-start { left: 50%; bottom: 10px; transform: translateX(-50%); width: 58px; height: 28px; border-radius: 14px; font-size: 12px; }
 }
 
 /* Phone held upright: a pop-up that asks to turn it, with a phone that turns on its own.
@@ -67,7 +62,7 @@ html, body.kombat-page { margin: 0; height: 100%; background: #000; overflow: hi
 .rotate-box {
   width: min(320px, 100%); padding: 28px 24px 24px; text-align: center; color: #efe8e2;
   background: #140708; border: 3px solid #c4100c; box-shadow: 0 0 0 3px #000, 0 0 40px rgba(196, 16, 12, .45);
-  font: 700 15px/1.4 "Courier New", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em;
+  font: 700 18px/1.35 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .06em;
 }
 .rotate-phone { width: 96px; height: 96px; margin: 0 auto 18px; display: grid; place-items: center; }
 .rotate-phone span {
@@ -75,8 +70,8 @@ html, body.kombat-page { margin: 0; height: 100%; background: #000; overflow: hi
   animation: turn-phone 2.4s ease-in-out infinite;
 }
 .rotate-phone span::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 8px; height: 3px; margin-left: -4px; background: #ffd23a; border-radius: 2px; }
-.rotate-title { margin: 0 0 6px; font-size: 20px; color: #ff9a1a; }
-.rotate-text { margin: 0 0 20px; color: #cfc5bf; font-weight: 400; }
+.rotate-title { margin: 0 0 6px; font: 400 28px/1.1 "New Rocker", serif; color: #ff9a1a; }
+.rotate-text { margin: 0 0 20px; color: #cfc5bf; }
 .rotate-ok {
   font: inherit; text-transform: inherit; letter-spacing: inherit; color: #efe8e2; background: transparent;
   border: 2px solid #5a1c1c; padding: 10px 16px; cursor: pointer;
