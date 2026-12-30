@@ -87,6 +87,7 @@ assets/fonts/            New Rocker and Barlow Condensed, with their license
 assets/img/fighters/     portraits and heads of the fighters
 assets/img/stages/       the covers made wide (<stage>.webp), what moves in each (<stage>-map.webp) and the floors
 assets/img/icons/        the app's icons
+assets/img/kombat-logo.webp the game's logo
 ```
 
 In a `-map.webp`, red is how near each part is, green is what flows and blue is what glows.

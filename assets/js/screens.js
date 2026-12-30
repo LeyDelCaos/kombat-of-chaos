@@ -77,7 +77,7 @@
   S.loading = {
     enter() {
       const fonts = document.fonts ? Promise.all(['400 40px "New Rocker"', 'italic 800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f).catch(() => {}))) : 0;
-      Promise.all([K.load([...HEADS, ...FACES, 'fighters/skin-caos', ...K.stageFiles(K.STAGES[0])]), fonts]).then(() => {
+      Promise.all([K.load(['kombat-logo', ...HEADS, ...FACES, 'fighters/skin-caos', ...K.stageFiles(K.STAGES[0])]), fonts]).then(() => {
         if (G.scene === 'loading') G.go(G.first || 'title');
       });
     },
@@ -86,8 +86,11 @@
     },
   };
   const logo = new Image(); logo.src = document.body.dataset.logo || '';
-  function wordmark(g, y, k = 1) {
-    U.title(g, 'Kombat', W / 2, y, 168 * k); U.title(g, 'of Chaos', W / 2, y + 82 * k, 84 * k, { color: '#ff3a1a' });
+  // The game's logo (assets/img/kombat-logo.webp): x, its middle; y, its top; w, its width. The creature's eyes burn with the drum
+  function wordmark(g, x, y, w) {
+    const im = K.img('kombat-logo'); if (!K.ready(im)) return;
+    const h = w * im.naturalHeight / im.naturalWidth, k = .35 + .65 * A.beat(); g.drawImage(im, x - w / 2, y, w, h);
+    I.lightOn(g); I.glow(g, x - w * .205, y + h * .571, w * .05, '#ff2a10', k); I.glow(g, x - w * .1, y + h * .556, w * .045, '#ff2a10', k); I.lightOff(g);
   }
   S.title = {
     step() {
@@ -104,7 +107,7 @@
         const w = 250, h = w * logo.naturalHeight / logo.naturalWidth;
         g.save(); g.shadowColor = '#000'; g.shadowBlur = 20; g.drawImage(logo, (W - w) / 2, 4, w, h); g.restore();
       }
-      wordmark(g, 262, Math.min(1, .8 + G.t / 60) * (1 + A.beat() * .01));
+      const w = 860 * (1.25 - .25 * K.out(G.t / 24)); wordmark(g, W / 2, 236 - w * .19, w);
       if (frame % 70 < 48) U.text(g, tx('press_start'), W / 2, 610, 40, { align: 'center', line: 9 });
       U.text(g, `© 2006 - 2026 Ley del Caos · Deivid21 · v${K.VERSION}`, W / 2, 700, 18, { align: 'center', color: '#a08e84', line: 4, upper: false });
     },
@@ -129,8 +132,7 @@
       scenery(g, K.STAGES[Math.floor(frame / 900) % K.STAGES.length], .5);
       const who = K.roster()[Math.floor(frame / 450) % K.roster().length];
       stand(g, who, 930, 716, -1, frame % 450 > 300 ? ({ guitar: 'rocking', mic: 'winmic', sticks: 'windrum' }[who.look.tool] || 'win') : 'idle', { z: 1.36 });
-      U.title(g, 'Kombat', 330, 158, 118);
-      U.title(g, 'of Chaos', 330, 218, 62, { color: '#ff3a1a' });
+      wordmark(g, 330, 26, 590);
       menu.draw(g); U.text(g, 'v' + K.VERSION, W - 24, 700, 18, { align: 'right', color: '#8f8078', upper: false });
     },
   };
@@ -449,7 +451,7 @@
     step() { if (G.t > 20 && (N.ok() || N.tap || N.escape || N.any('kick'))) G.go('title'); },
     draw(g) {
       scenery(g, K.stageById('beffect'), .7);
-      U.title(g, 'Kombat of Chaos', W / 2, 96, 72);
+      wordmark(g, W / 2, 0, 300);
       tx('credits_text').forEach(([h, b], i) => {
         U.text(g, h, W / 2, 156 + i * 68, 21, { align: 'center', color: '#ffb43a', line: 5 });
         U.text(g, b, W / 2, 184 + i * 68, 25, { align: 'center', kind: 'plain', upper: false, line: 6, max: 1160 });
