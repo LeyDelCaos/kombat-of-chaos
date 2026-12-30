@@ -22,13 +22,20 @@
 
 html, body.kombat-page { margin: 0; height: 100%; background: #000; overflow: hidden; }
 .kombat-page { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* The game's frame, --w by --h. Turned, it lies on its side over an upright phone */
+.kombat-page { --w: 100vw; --h: 100vh; }
+@supports (height: 100dvh) { .kombat-page { --h: 100dvh; } }
+.kombat-page.kombat-turned { --w: 100vh; --h: 100vw; }
+@supports (height: 100dvh) { .kombat-page.kombat-turned { --w: 100dvh; } }
+.kombat-frame { position: fixed; left: 0; top: 0; width: var(--w); height: var(--h); }
+.kombat-turned .kombat-frame { left: 100vw; transform: rotate(90deg); transform-origin: 0 0; }
 .kombat-cabinet { position: fixed; inset: 0; display: grid; place-items: center; }
-#kombat { display: block; width: min(100vw, calc(100vh * 16 / 9)); width: min(100vw, calc(100dvh * 16 / 9)); height: auto; aspect-ratio: 16 / 9; background: #000; }
+#kombat { display: block; width: min(var(--w), calc(var(--h) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; background: #000; }
 
 /* Touch pad: a stick on the left, the blows on the right, the pause at the top */
 .kombat-pad { display: none; }
 @media (pointer: coarse) {
-  .kombat-pad { display: block; position: fixed; inset: auto 0 0 0; height: 0; z-index: 2; --u: clamp(44px, min(14.5vh, 13.5vw), 64px); }
+  .kombat-pad { display: block; position: fixed; inset: auto 0 0 0; height: 0; z-index: 2; --u: clamp(44px, min(var(--h) * .145, var(--w) * .135), 64px); }
   .kombat-pad button {
     position: absolute; width: var(--u); height: var(--u); border-radius: 50%; border: 2px solid rgba(255, 255, 255, .38);
     background: rgba(24, 6, 8, .5); color: rgba(255, 255, 255, .88); font: italic 800 22px/1 "Barlow Condensed", sans-serif; padding: 0; touch-action: none;
@@ -59,7 +66,7 @@ html, body.kombat-page { margin: 0; height: 100%; background: #000; overflow: hi
     display: grid; place-items: center; position: fixed; inset: 0; z-index: 5; padding: 24px;
     background: rgba(0, 0, 0, .78); animation: rotate-in .3s ease-out;
   }
-  .rotate-dismissed .rotate-hint { display: none; }
+  .rotate-dismissed .rotate-hint, .kombat-turned .rotate-hint { display: none; }
 }
 .rotate-box {
   width: min(320px, 100%); padding: 28px 24px 24px; text-align: center; color: #efe8e2;
@@ -78,9 +85,8 @@ html, body.kombat-page { margin: 0; height: 100%; background: #000; overflow: hi
   font: inherit; text-transform: inherit; letter-spacing: inherit; color: #efe8e2; background: transparent;
   border: 2px solid #5a1c1c; padding: 10px 16px; cursor: pointer;
 }
-/* The button that turns the game by itself, where the browser allows full screen */
-.rotate-full { display: none; }
-.can-fill .rotate-full {
+/* The button that turns the game by itself */
+.rotate-full {
   display: block; width: 100%; margin: 0 0 12px; padding: 13px 16px; font: inherit; font-weight: 700; text-transform: inherit; letter-spacing: inherit;
   color: #fff; background: #c4100c; border: 2px solid #ffb46a; cursor: pointer;
 }

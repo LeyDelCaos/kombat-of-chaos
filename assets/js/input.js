@@ -42,14 +42,18 @@
   addEventListener('keyup', e => held.delete(e.code));
   addEventListener('blur', () => { held.clear(); Object.keys(touch).forEach(k => { touch[k] = false; }); });
 
+  // Where a finger is over a box, from 0 to 1 each way; the page may have turned the game a quarter (.kombat-turned)
+  const over = (box, e) => {
+    const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    return document.body.classList.contains('kombat-turned') ? [y, 1 - x] : [x, y];
+  };
   // Buttons of the touch pad, and its stick: eight ways from the middle of the circle
   document.querySelectorAll('[data-pad]').forEach(b => {
     const k = b.dataset.pad;
     const on = e => {
       e.preventDefault(); touch[k] = pulse[k] = true; b.classList.add('on'); wake();
-    }, off = e => {
-        e.preventDefault(); touch[k] = false; b.classList.remove('on');
-      };
+    };
+    const off = e => { e.preventDefault(); touch[k] = false; b.classList.remove('on'); };
     b.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, off));
   });
   const stick = document.querySelector('[data-stick]');
@@ -57,7 +61,7 @@
     const knob = stick.firstElementChild, DIR = ['left', 'right', 'up', 'down'];
     const aim = e => {
       e.preventDefault();
-      const r = stick.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1, d = Math.hypot(x, y), far = d > .28;
+      const [x, y] = over(stick, e).map(v => v * 2 - 1), d = Math.hypot(x, y), far = d > .28;
       const want = { left: far && x < -.38 * d, right: far && x > .38 * d, up: far && y < -.5 * d, down: far && y > .42 * d };
       DIR.forEach(k => { if (want[k] && !touch[k]) pulse[k] = true; touch[k] = want[k]; });
       const m = Math.min(1, d) / (d || 1) * 34; knob.style.transform = `translate(${x * m}%, ${y * m}%)`;
@@ -69,7 +73,7 @@
   }
   const cv = document.getElementById('kombat');
   cv.addEventListener('pointerdown', e => {
-    wake(); const r = cv.getBoundingClientRect(); tapNext = { x: (e.clientX - r.left) / r.width * K.W, y: (e.clientY - r.top) / r.height * K.H };
+    wake(); const [x, y] = over(cv, e); tapNext = { x: x * K.W, y: y * K.H };
   });
 
   // Once per frame. two: both players here; alone, every device drives player 1

@@ -44,27 +44,29 @@
   <link rel="stylesheet" href="{{ '/assets/css/kombat.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
 <body class="kombat-page" data-home="{{ site.home }}{{ prefix }}/" data-logo="{{ '/assets/img/logo.webp' | relative_url }}" data-img="{{ '/assets/img/' | relative_url }}" data-sw="{{ '/sw.js' | relative_url }}">
-  <main class="kombat-cabinet">
-    <canvas id="kombat" width="1280" height="720" aria-label="{{ text.page.title }}"></canvas>
-  </main>
-  {%- comment -%} On a phone held upright: a pop-up asking to turn it (kombat.css shows it, game.js closes it). Where the browser allows it, a touch fills the screen and turns the game {%- endcomment %}
+  <div class="kombat-frame">
+    <main class="kombat-cabinet">
+      <canvas id="kombat" width="1280" height="720" aria-label="{{ text.page.title }}"></canvas>
+    </main>
+    {%- comment -%} Touch pad: shown on touch screens only (kombat.css). C is block + special {%- endcomment %}
+    <div class="kombat-pad" aria-hidden="true">
+      <div class="pad-stick" data-stick><span></span></div>
+      <button type="button" class="pad-start" data-pad="start">❚❚</button>
+      <div class="pad-act">
+        <button type="button" data-pad="punch">P</button><button type="button" data-pad="kick">K</button>
+        <button type="button" data-pad="block">B</button><button type="button" data-pad="special">S</button>
+        <button type="button" data-pad="power">C</button>
+      </div>
+    </div>
+  </div>
+  {%- comment -%} On a phone held upright: a pop-up asking to turn it (kombat.css shows it, game.js closes it), or to let the game turn itself {%- endcomment %}
   <div class="rotate-hint" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
     <div class="rotate-box">
       <div class="rotate-phone" aria-hidden="true"><span></span></div>
       <p class="rotate-title" id="rotate-title">{{ text.rotate.title }}</p>
       <p class="rotate-text">{{ text.rotate.text }}</p>
-      <button type="button" class="rotate-full">{{ text.rotate.full }}</button>
+      <button type="button" class="rotate-full" data-rotate-full>{{ text.rotate.full }}</button>
       <button type="button" class="rotate-ok" data-rotate-ok>{{ text.rotate.ok }}</button>
-    </div>
-  </div>
-  {%- comment -%} Touch pad: shown on touch screens only (kombat.css). C is block + special {%- endcomment %}
-  <div class="kombat-pad" aria-hidden="true">
-    <div class="pad-stick" data-stick><span></span></div>
-    <button type="button" class="pad-start" data-pad="start">❚❚</button>
-    <div class="pad-act">
-      <button type="button" data-pad="punch">P</button><button type="button" data-pad="kick">K</button>
-      <button type="button" data-pad="block">B</button><button type="button" data-pad="special">S</button>
-      <button type="button" data-pad="power">C</button>
     </div>
   </div>
   <script id="kombat-text" type="application/json">{{ text.screens | jsonify }}</script>

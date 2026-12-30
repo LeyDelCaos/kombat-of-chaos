@@ -26,7 +26,7 @@
   // As sharp as the screen allows, up to 1920 across; a slow machine gets a smaller one by itself
   let detail = 1;
   function size() {
-    const r = cv.getBoundingClientRect(), want = (r.width || K.W) * Math.min(2, window.devicePixelRatio || 1) * detail, w = Math.round(K.clamp(want, 640, K.options.effects ? 1920 : 1280) / 16) * 16;
+    const want = (cv.offsetWidth || K.W) * Math.min(2, window.devicePixelRatio || 1) * detail, w = Math.round(K.clamp(want, 640, K.options.effects ? 1920 : 1280) / 16) * 16;
     if (cv.width !== w) { cv.width = w; cv.height = w * 9 / 16; }
     K.scale = w / K.W;
   }
@@ -59,42 +59,59 @@
   }
   if ('serviceWorker' in navigator && body.dataset.sw) navigator.serviceWorker.register(body.dataset.sw).catch(() => {});
 
-  // ── Full screen ───────────────────────────────────────
-  // On a phone or tablet, turning it sideways hides the browser's bars; so does the first touch,
-  // which also turns the picture sideways, and the next one after leaving. Options turns it off.
-  // With a mouse it is the F key or Options. iPhones don't let pages do it: there, the
-  // installed app opens full screen.
-  const root = document.documentElement, finger = K.touch;
+  // ── Full screen, and sideways ─────────────────────────
+  // On a phone or tablet, turning it sideways hides the browser's bars; so does any touch while
+  // they show. Options turns it off. With a mouse it is the F key or Options. iPhones don't let
+  // pages do it: there, the installed app opens full screen.
+  const root = document.documentElement, finger = K.touch, portrait = matchMedia('(orientation: portrait)');
   const open = root.requestFullscreen || root.webkitRequestFullscreen, close = document.exitFullscreen || document.webkitExitFullscreen;
-  const filled = () => !!(document.fullscreenElement || document.webkitFullscreenElement), upright = () => body.classList.contains('rotate-dismissed');
-  let refused = false, waiting = null;
-  const sideways = () => { if (finger && !upright()) screen.orientation?.lock?.('landscape').catch(() => {}); };
-  // touched: asked for with a finger or a key. A browser that says no even then never will
-  async function fill(touched = true) { try { await open.call(root, { navigationUI: 'hide' }); sideways(); } catch { if (touched) refused = true; } }
+  const filled = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  let trying = false, waiting = null;
+  // A no is never final: Chrome also says it when the page has just lost the focus
+  async function fill() {
+    if (filled()) return true; if (trying) return false;
+    trying = true;
+    try {
+      await open.call(root, { navigationUI: 'hide' });
+      if (finger && !portrait.matches) screen.orientation?.lock?.('landscape').catch(() => {});  // stays sideways if the phone tilts
+      return true;
+    } catch { return false; } finally { trying = false; }
+  }
   const wanted = () => finger && K.options.full && K.screen.can() && !filled();
-  K.screen.can = () => !!open && !alone && !refused;
+  K.screen.can = () => !!open && !alone && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
   K.screen.on = () => finger ? K.options.full : filled();
   K.screen.turn = () => {
     const on = !K.screen.on(); if (finger) { K.options.full = on; K.saveOptions(); }
-    const act = () => { if (on && !filled()) fill(); else if (!on && filled()) close.call(document); };
+    const act = () => { if (on) fill(); else if (filled()) close.call(document); };
     if (navigator.userActivation?.isActive === false) waiting = act; else act();  // browsers only allow it right after a key or a lifted finger
   };
+  const own = e => e.target.closest?.('.rotate-hint');  // the pop-up's buttons speak for themselves
   addEventListener('pointerup', e => {
-    if (waiting) { waiting(); waiting = null; return; }
-    if (e.pointerType !== 'mouse' && wanted() && !e.target.closest?.('[data-rotate-ok]')) fill();
+    if (waiting) { waiting(); waiting = null; } else if (e.pointerType !== 'mouse' && wanted() && !own(e)) fill();
   }, true);
+  addEventListener('click', e => { if (wanted() && !own(e)) fill(); }, true);
   // Browsers let a page fill the screen without a touch in one case: right as the phone is turned
-  screen.orientation?.addEventListener?.('change', () => { if (wanted() && screen.orientation.type.startsWith('landscape')) fill(false); });
+  screen.orientation?.addEventListener?.('change', () => { if (wanted() && screen.orientation.type.startsWith('landscape')) fill(); });
   addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.repeat && K.screen.can()) K.screen.turn(); });
   document.addEventListener('fullscreenchange', () => { size(); if (!filled() && finger && G.busy()) G.go('pause'); });
-  if (finger && K.screen.can()) body.classList.add('can-fill');
 
-  // The turn-your-phone pop-up comes up whenever a phone is upright. "Keep it like this" closes
-  // it until the phone is turned. While it is up the game rests: Chrome only lets the page fill
-  // the screen within a second of the turn, and a phone busy drawing can miss it
-  const portrait = matchMedia('(orientation: portrait)'), asking = () => finger && portrait.matches && !upright();
+  // The turn-your-phone pop-up comes up whenever a phone is upright. "Play sideways" fills the
+  // screen and asks the phone to turn it; where that can't be, the page turns the game itself
+  // (.kombat-turned). "Keep it like this" closes the pop-up until the phone is turned. While it
+  // is up the game rests: Chrome only lets the page fill the screen within a second of the
+  // turn, and a phone busy drawing can miss it
+  const asking = () => finger && portrait.matches && !body.classList.contains('rotate-dismissed') && !body.classList.contains('kombat-turned');
   document.querySelector('[data-rotate-ok]')?.addEventListener('click', () => body.classList.add('rotate-dismissed'));
-  portrait.addEventListener('change', () => { if (!portrait.matches) body.classList.remove('rotate-dismissed'); else if (asking() && G.busy()) G.go('pause'); });
+  document.querySelector('[data-rotate-full]')?.addEventListener('click', async () => {
+    K.options.full = true; K.saveOptions(); A.wake();
+    const lock = K.screen.can() && await fill() && screen.orientation?.lock?.('landscape');
+    if (lock) await Promise.race([lock.catch(() => {}), new Promise(done => setTimeout(done, 900))]);
+    if (portrait.matches) { body.classList.add('kombat-turned'); size(); }
+  });
+  portrait.addEventListener('change', () => {
+    if (!portrait.matches) body.classList.remove('rotate-dismissed', 'kombat-turned'); else if (asking() && G.busy()) G.go('pause');
+    size();
+  });
 
   // ── The loop ──────────────────────────────────────────
   const STEP = 1000 / 60; let last = 0, owed = 0;
