@@ -34,6 +34,8 @@ html, body.kombat-page { margin: 0; height: 100%; background: #000; overflow: hi
     background: rgba(24, 6, 8, .5); color: rgba(255, 255, 255, .88); font: italic 800 22px/1 "Barlow Condensed", sans-serif; padding: 0; touch-action: none;
   }
   .kombat-pad button.on { background: rgba(224, 58, 32, .8); border-color: #fff; }
+  /* Only where it is needed: the other screens are for tapping */
+  body:not([data-scene="fight"], [data-scene="select"], [data-scene="stage"], [data-scene="help"]) .kombat-pad { display: none; }
   .pad-stick {
     position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: 14px; width: calc(var(--u) * 2.5); height: calc(var(--u) * 2.5); border-radius: 50%; touch-action: none;
     border: 2px solid rgba(255, 255, 255, .3); background: radial-gradient(circle, rgba(24, 6, 8, .25), rgba(24, 6, 8, .55));
@@ -50,7 +52,7 @@ html, body.kombat-page { margin: 0; height: 100%; background: #000; overflow: hi
 
 /* Phone held upright: a pop-up that asks to turn it, with a phone that turns on its own.
    It shows on touch screens in portrait only, closes itself on turning, and "keep it like
-   this" (game.js) hides it for the rest of the visit. */
+   this" (game.js) hides it until the phone is turned. */
 .rotate-hint { display: none; }
 @media (pointer: coarse) and (orientation: portrait) {
   .rotate-hint {

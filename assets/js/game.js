@@ -64,7 +64,7 @@
   // which also turns the picture sideways, and the next one after leaving. Options turns it off.
   // With a mouse it is the F key or Options. iPhones don't let pages do it: there, the
   // installed app opens full screen.
-  const root = document.documentElement, finger = matchMedia('(pointer: coarse)').matches;
+  const root = document.documentElement, finger = K.touch;
   const open = root.requestFullscreen || root.webkitRequestFullscreen, close = document.exitFullscreen || document.webkitExitFullscreen;
   const filled = () => !!(document.fullscreenElement || document.webkitFullscreenElement), upright = () => body.classList.contains('rotate-dismissed');
   let refused = false, waiting = null;
@@ -89,21 +89,24 @@
   document.addEventListener('fullscreenchange', () => { size(); if (!filled() && finger && G.busy()) G.go('pause'); });
   if (finger && K.screen.can()) body.classList.add('can-fill');
 
-  // "Keep it like this" on the turn-your-phone pop-up: no more asking during this visit
-  try { if (sessionStorage.getItem('kombat-upright') === '1') body.classList.add('rotate-dismissed'); } catch {}
-  document.querySelector('[data-rotate-ok]')?.addEventListener('click', () => {
-    body.classList.add('rotate-dismissed'); try { sessionStorage.setItem('kombat-upright', '1'); } catch {}
-  });
+  // The turn-your-phone pop-up comes up whenever a phone is upright. "Keep it like this" closes
+  // it until the phone is turned. While it is up the game rests: Chrome only lets the page fill
+  // the screen within a second of the turn, and a phone busy drawing can miss it
+  const portrait = matchMedia('(orientation: portrait)'), asking = () => finger && portrait.matches && !upright();
+  document.querySelector('[data-rotate-ok]')?.addEventListener('click', () => body.classList.add('rotate-dismissed'));
+  portrait.addEventListener('change', () => { if (!portrait.matches) body.classList.remove('rotate-dismissed'); else if (asking() && G.busy()) G.go('pause'); });
 
   // ── The loop ──────────────────────────────────────────
   const STEP = 1000 / 60; let last = 0, owed = 0;
   function one() { N.read(G.two && G.mode === 'versus' && ['select', 'fight'].includes(G.scene)); G.step(); }
   function paint() { g.setTransform(K.scale, 0, 0, K.scale, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; G.draw(g); }
   function loop(now) {
-    const dt = now - (last || now); last = now; owed = Math.min(100, owed + dt); watch(dt);
+    requestAnimationFrame(loop);
+    const dt = now - (last || now); last = now;
+    if (asking() && G.scene !== 'loading' && G.t > 20) return;
+    owed = Math.min(100, owed + dt); watch(dt);
     let ran = false; while (owed >= STEP - .5) { owed = Math.max(0, owed - STEP); one(); ran = true; }
     if (ran) paint();
-    requestAnimationFrame(loop);
   }
   // A hidden tab stops the music, and a fight goes to its pause
   document.addEventListener('visibilitychange', () => { A.pause(document.hidden); if (document.hidden && G.busy()) G.go('pause'); });

@@ -26,7 +26,7 @@
   K.install = { can: () => false, ask: () => {}, wanted: false };  // filled in by game.js, like the next one
   K.screen = { can: () => false, on: () => false, turn: () => {} };
   let frame = 0, fade = 0;
-  G.go = (name, data) => { S[G.scene]?.leave?.(); G.scene = name; G.t = 0; fade = 1; N.clear(); S[name].enter?.(data); };
+  G.go = (name, data) => { S[G.scene]?.leave?.(); G.scene = document.body.dataset.scene = name; G.t = 0; fade = 1; N.clear(); S[name].enter?.(data); };
   G.leave = () => { A.stop(); location.href = document.body.dataset.home || '/'; };
   const HEADS = [...K.BAND, K.BOSS].map(f => 'fighters/head-' + f.id), FACES = [...K.BAND, K.BOSS].map(f => 'fighters/portrait-' + f.id);
 
@@ -109,7 +109,7 @@
         g.save(); g.shadowColor = '#000'; g.shadowBlur = 20; g.drawImage(logo, (W - w) / 2, 4, w, h); g.restore();
       }
       const w = 860 * (1.25 - .25 * K.out(G.t / 24)); wordmark(g, W / 2, 236 - w * .19, w);
-      if (frame % 70 < 48) U.text(g, tx('press_start'), W / 2, 610, 40, { align: 'center', line: 9 });
+      if (frame % 70 < 48) U.text(g, tx(K.touch ? 'tap_start' : 'press_start'), W / 2, 610, 40, { align: 'center', line: 9 });
       U.text(g, `© 2006 - 2026 Ley del Caos · Deivid21 · v${K.VERSION}`, W / 2, 700, 18, { align: 'center', color: '#a08e84', line: 4, upper: false });
     },
   };
@@ -390,7 +390,7 @@
       stand(g, me, 330, 640, 1, 'knees', { z: 1.25, shade: 'rgba(0,0,0,.6)' });
       U.title(g, tx('continue'), 850, 250, 96, { max: 700 });
       U.title(g, Math.max(0, 9 - Math.floor(G.t / 60)), 850, 500, 230 * (1.2 - .2 * K.out((G.t % 60) / 12)), { color: '#ffd23a' });
-      if (frame % 60 < 42) U.text(g, tx('press_start'), 850, 600, 36, { align: 'center', line: 8 });
+      if (frame % 60 < 42) U.text(g, tx(K.touch ? 'tap_start' : 'press_start'), 850, 600, 36, { align: 'center', line: 8 });
     },
   };
   S.gameover = { enter() {
@@ -412,7 +412,7 @@
         U.plate(g, 560, 470, 580, 84, { fill: 'rgba(6,30,18,.88)', edge: '#3cff8c' });
         U.text(g, tx('unlocked'), 850, 523, 32, { align: 'center', color: '#3cff8c', max: 520 });
       }
-      if (G.t > 200 && frame % 60 < 42) U.text(g, tx('press_start'), 850, 640, 30, { align: 'center', line: 7 });
+      if (G.t > 200 && frame % 60 < 42) U.text(g, tx(K.touch ? 'tap_start' : 'press_start'), 850, 640, 30, { align: 'center', line: 7 });
     },
   };
 
@@ -466,7 +466,7 @@
       scenery(g, K.STAGES[0], .7);
       U.title(g, tx('install'), W / 2, 190, 84);
       tx('install_apple').forEach((l, i) => U.text(g, l, W / 2, 310 + i * 60, 36, { align: 'center', color: i ? '#fff' : '#ffb43a', line: 8, max: 1140 }));
-      hint(g, tx('press_start'));
+      hint(g, tx(K.touch ? 'tap_start' : 'press_start'));
     } };
 
   // ── One frame ─────────────────────────────────────────

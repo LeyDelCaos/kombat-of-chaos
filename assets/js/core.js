@@ -53,6 +53,8 @@
   try { words = JSON.parse(document.getElementById('kombat-text').textContent) || {}; } catch {}
   K.tx = key => key.split('.').reduce((o, k) => (o == null ? o : o[k]), words) ?? key;
 
+  K.touch = matchMedia('(pointer: coarse)').matches;  // played with the fingers
+
   // ── What the browser remembers ────────────────────────
   // Storage can be closed (private windows, embedded pages): the game then plays with the defaults
   const read = (key, fallback) => {

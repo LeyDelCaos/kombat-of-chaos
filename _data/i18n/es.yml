@@ -34,6 +34,7 @@ screens:
   # Menus and options
   loading: 'Cargando'
   press_start: 'Presiona start'
+  tap_start: 'Toca la pantalla'
   arcade: 'Arcade'
   versus: '2 jugadores'
   training: 'Entrenamiento'
