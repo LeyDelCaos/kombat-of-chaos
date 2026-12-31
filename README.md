@@ -9,7 +9,7 @@ records as stages.
 It is a secret: search engines are asked to skip it, and the band's site doesn't link to it
 for now.
 
-Version 1.1.
+Version 2.0.
 
 ## The game
 

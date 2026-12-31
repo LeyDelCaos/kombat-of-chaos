@@ -20,7 +20,7 @@
 (() => {
   'use strict';
   const K = window.Kombat = {
-    VERSION: '1.1',            // shown on the title screen
+    VERSION: '2.0',            // shown on the title screen
     W: 1280, H: 720,           // the picture, in game units (the canvas scales it to the screen)
     FLOOR: 636,                // where the fighters stand
     HORIZON: 520,              // where the floor meets the backdrop
