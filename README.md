@@ -1,6 +1,6 @@
 # Kombat of Chaos
 
-![Kombat of Chaos: the band and the logo, with El Caos over the name](assets/img/banner.jpg)
+![Kombat of Chaos: the logo, with El Caos over the name](assets/img/banner.jpg)
 
 The hidden fighting game of [Ley del Caos](https://leydelcaos.com): one-on-one fights in the
 spirit of the 90s arcades, drawn in HD, with the band as fighters and the covers of its
