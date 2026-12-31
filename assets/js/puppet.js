@@ -16,15 +16,15 @@
  */
 
 // Kombat of Chaos: the drawings that move. Each fighter is an illustration cut in pieces (head, torso,
-// hips, sleeves, forearms, legs, boots) kept in assets/fighters/<id>.webp; <id>.json says where each one
-// is and where its joints are. Here the pieces are hung from the game's skeleton and bent with it,
-// on the graphics card where there is one.
+// hips, arms, legs, boots) kept in assets/fighters/<id>.webp; <id>.json says where each one is and where
+// its joints are. Here the pieces are hung from the game's skeleton: arms and legs bend whole, at the elbow
+// and the knee, and the boots only turn. On the graphics card where there is one.
 (() => {
   'use strict';
   const K = window.Kombat, I = K.ink, { along } = I;
   const P = K.puppet = {};
   // Lengths in game units: the hips to the neck (low + high) give the size of all the rest
-  const BONE = { low: 54, high: 70, arm: 66, fore: 54, thigh: 80, shin: 82, sole: 18, hips: 21 };
+  const BONE = { low: 54, high: 70, arm: 62, fore: 50, thigh: 76, shin: 74, sole: 18, hips: 21 };
 
   // ── The pictures ──────────────────────────────────────
   const models = {};
@@ -45,9 +45,9 @@
     M.bone = size;
     M.at = { lead: [(R.lead[0] - neck[0]) * M.unit, (R.lead[1] - neck[1]) * M.unit], rear: [(R.rear[0] - neck[0]) * M.unit, (R.rear[1] - neck[1]) * M.unit] };
     for (const q of Object.values(M.parts)) {
-      const [x, y, w, h] = q.o, cell = 13 / (q.unit || M.unit), nx = Math.max(2, Math.round(w / cell)), ny = Math.max(2, Math.round(h / cell)), pts = q.pts = [], tri = q.tri = [];
       const seg = q.j.slice(1).map((b, i) => { const a = q.j[i], l = len(a, b); return { a, l, d: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; });
-      q.seg = seg; q.len = seg.map(s => s.l);
+      q.seg = seg; q.len = seg.map(s => s.l); if (q.limb) { slices(M, q); continue; }
+      const [x, y, w, h] = q.o, cell = 13 / (q.unit || M.unit), nx = Math.max(2, Math.round(w / cell)), ny = Math.max(2, Math.round(h / cell)), pts = q.pts = [], tri = q.tri = [];
       for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
         const px = x + w * i / nx, py = y + h * j / ny, on = seg.map(s => {
           const dx = px - s.a[0], dy = py - s.a[1]; return [dx * s.d[0] + dy * s.d[1], dy * s.d[0] - dx * s.d[1]];
@@ -62,6 +62,21 @@
       for (let j = 0; j < ny; j++)
         for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; tri.push(a, a + 1, b, a + 1, b + 1, b); }
     }
+  }
+
+  // An arm or a leg is one strip, from the shoulder to the fist or from the hip to the ankle, cut across in slices: more of
+  // them, and closer, at the elbow or the knee, where it bends
+  const ACROSS = [-1, -.55, 0, .55, 1], JOINT = 7;
+  function slices(M, q) {
+    const [x, y, w, h] = q.o, at = q.j[1][1], end = y + h, rows = [];
+    const add = (a, b, step) => { const n = Math.max(1, Math.round((b - a) / step)); for (let i = 0; i < n; i++) rows.push(a + (b - a) * i / n); };
+    add(y, at - 24, 12);
+    add(at - 24, at - JOINT, 5); add(at - JOINT, at + JOINT, 1.8); add(at + JOINT, at + 24, 5); add(at + 24, end, 12); rows.push(end);
+    q.unit = 1;
+    q.half = w / 2;
+    q.mid = x + w / 2;
+    q.rows = rows.map(t => ({ t, v: (q.at[1] + q.at[3] * (t - y) / h) / M.size[1] }));
+    q.us = ACROSS.map(c => (q.at[0] + q.at[2] * (c + 1) / 2) / M.size[0]);
   }
 
   // ── The skeleton ──────────────────────────────────────
@@ -82,13 +97,22 @@
   };
 
   // ── Hanging the pieces ────────────────────────────────
-  const BODY = [['boot', 'farLeg', .82], ['leg', 'farLeg', .82, 1], ['boot', 'nearLeg', 1], ['leg', 'nearLeg', 1], ['hips', 'hips', 1], ['torso', 'torso', 1], ['elbow', 'farArm', 1, 1], ['sleeve', 'farArm', 1, 1], ['elbow', 'nearArm', 1], ['sleeve', 'nearArm', 1], ['head', 'head', 1]];
-  const ARMS = [['lead', 'farFore', 1], ['rear', 'nearFore', 1]];
+  // [piece, where it hangs, shade, turned over, which half of a limb]
+  const BODY = [
+    ['seat', 'hips', 1], ['foot', 'farLeg', .82], ['leg', 'farLeg', .82, 1], ['foot', 'nearLeg', 1], ['leg', 'nearLeg', 1], ['hips', 'hips', 1],
+    ['torso', 'torso', 1], ['arm2', 'farArm', 1, 0, 1], ['arm', 'farArm', 1, 1, 1], ['guard', 'farArm', 1, 1], ['arm', 'nearArm', 1, 0, 1], ['guard', 'nearArm', 1], ['head', 'head', 1]
+  ];
+  const ARMS = [['arm2', 'farArm', 1, 0, 2], ['arm', 'farArm', 1, 1, 2], ['arm', 'nearArm', 1, 0, 2]];
   function bones(M, J, where, name) {
-    const u = M.unit, foot = (l, a) => [l[1], l[2], along(l[2], 90 + a, 40)];
-    if (name === 'boot') return foot(J[where], where === 'farLeg' ? J.p.ff : J.p.nf).slice(M.parts.boot.j.length > 2 ? 0 : 1);
-    if (where === 'farFore' || where === 'nearFore') return J[where.slice(0, -4) + 'Arm'].slice(1);
-    if (where === 'farArm' || where === 'nearArm') return J[where].slice(0, 2);
+    const u = M.unit;
+    if (name === 'foot') {                              // an ankle only gives so much
+      const [shin, foot] = where === 'farLeg' ? [J.p.fs, J.p.ff] : [J.p.ns, J.p.nf];
+      return [J[where][2], along(J[where][2], shin + K.clamp(90 + foot - shin, 62, 146), 40)];
+    }
+    if (name === 'guard') {
+      const s = J[where][0], j = M.parts.guard.j, a = Math.atan2(J[where][1][0] - s[0], J[where][1][1] - s[1]) * 180 / Math.PI, c = J.chestAng;
+      return [s, along(s, c + K.clamp(a - c, -60, 100) * .4, len(...j) * u)];
+    }   // it rides on the shoulder
     if (where === 'torso') return [J.hip, J.waist, J.neck];
     if (where === 'hips') return [J.hip, along(J.hip, 180 + J.lowAng, 54)];
     if (where === 'head') {
@@ -98,13 +122,11 @@
     return J[where];
   }
   // An arm raised over the shoulders goes behind the head
-  const lifted = (J, where) => { const a = J[where.slice(0, 4) === 'near' ? 'nearArm' : 'farArm']; return a[1][1] < J.neck[1] - 6; };
+  const lifted = (J, where) => J[where][1][1] < J.neck[1] - 6;
   // Which pieces go under what they hold, and which over it
   function order(M, J) {
     const up = ARMS.filter(l => lifted(J, l[1])), head = BODY[BODY.length - 1], under = M.rig.under ? BODY.filter(l => l[1].endsWith('Arm')) : [];
     const rest = BODY.slice(0, -1).filter(l => !under.includes(l)); rest.splice(rest.findIndex(l => l[0] === 'torso'), 0, ...under);
-    if (M.rig.bare)
-      for (const l of ['farLeg', 'nearLeg']) { const i = rest.findIndex(q => q[1] === l); [rest[i], rest[i + 1]] = [rest[i + 1], rest[i]]; }
     return [[...rest, ...up, head], ARMS.filter(l => !up.includes(l))];
   }
   // A piece's bones where the pose puts them
@@ -112,15 +134,44 @@
     const q = M.parts[name], T = bones(M, J, where, name);
     return q.len.map((l, i) => { const a = T[i], b = T[i + 1], m = len(a, b) || 1; return { a, m, l, d: [(b[0] - a[0]) / m, (b[1] - a[1]) / m] }; });
   }
+  // A limb along its two bones. Outside the joint the slices open like a fan, so it stays round; inside, the cloth of both
+  // sides meets at the crease, unless it bends so much that the forearm goes over the arm
+  function bend(q, [A, B, C], turned) {
+    const u1 = Math.atan2(B[1] - A[1], B[0] - A[0]), u2 = Math.atan2(C[1] - B[1], C[0] - B[0]) - u1, turn = Math.atan2(Math.sin(u2), Math.cos(u2)), at = q.j[1][1];
+    const sharp = Math.abs(turn), tan = Math.tan(Math.min(sharp, 2.6) / 2), over = K.clamp((sharp - 1.15) / .75, 0, 1), inner = Math.sign(turn);
+    return q.rows.map(({ t, v }) => {
+      const s = t - at, side = s < 0 ? -1 : 1, d = s < 0 ? u1 : u1 + turn, fan = u1 + turn * K.ease(K.clamp(s / JOINT * .5 + .5, 0, 1));
+      return { t, v, p: ACROSS.map(c => {
+        const n = -(q.mid + c * q.half) * turned, within = n * inner > 0, a = within ? d + (fan - d) * over : fan;   // n: aside, to the right of the way it goes
+        const r = within ? side * K.lerp(Math.max(Math.abs(s), Math.abs(n) * tan), Math.abs(s), over) : s;
+        return [B[0] + Math.cos(d) * r - Math.sin(a) * n, B[1] + Math.sin(d) * r + Math.cos(a) * n];
+      }) };
+    });
+  }
   // The head may come with patches: another mood, or what its cap says the right way round when facing left
   const pieces = (M, name, mood, left) => name === 'head' ? [M.parts.head, M.parts['head.' + mood], left && M.parts['head.left']].filter(Boolean) : [M.parts[name]];
   const thick = (M, J, name, q, turned) => (q.unit || M.unit * (name === 'head' ? M.rig.head || 1 : 1)) * (turned ? -1 : 1) * (name === 'torso' ? J.turn : 1);
+  const has = (M, name, where) => M.parts[name] && !(name === 'arm' && where === 'farArm' && M.parts.arm2);   // some have a different arm on the far side
   // Writes the triangles of a list of pieces: x, y, u, v and shade for each corner
   const net = new Float32Array(90000); let used = 0;
   function hang(M, J, list, mood, sway, left) {
     const a0 = I.rad(J.p.rot), c0 = Math.cos(a0), s0 = Math.sin(a0);
-    for (const [name, where, shade, turned] of list) {
-      if (!M.parts[name]) continue;
+    const corner = ([x, y], u, v, shade) => {
+      x -= J.hip[0];
+      y -= J.hip[1];
+      net[used++] = J.hip[0] + x * c0 - y * s0; net[used++] = J.hip[1] + x * s0 + y * c0; net[used++] = u; net[used++] = v; net[used++] = shade;
+    };
+    for (const [name, where, shade, turned, part] of list) {
+      if (!has(M, name, where)) continue;
+      if (M.parts[name].limb) {
+        const q = M.parts[name], row = bend(q, J[where], turned ? -1 : 1), at = q.j[1][1], from = part === 2 ? at - JOINT : -1e3, to = part === 1 ? at + JOINT : 1e3;
+        for (let j = 0; j < row.length - 1; j++) {
+          const a = row[j], b = row[j + 1]; if (a.t < from - .01 || b.t > to + .01) continue;
+          for (let i = 0; i < ACROSS.length - 1; i++)
+            for (const [r, k] of [[a, i], [a, i + 1], [b, i], [a, i + 1], [b, i + 1], [b, i]]) corner(r.p[k], q.us[k], r.v, shade);
+        }
+        continue;
+      }
       const S = hung(M, J, name, where), z = Math.abs(thick(M, { turn: 1 }, name, M.parts[name]));
       for (const q of pieces(M, name, mood, left)) {
         const aside = thick(M, J, name, q, turned);
@@ -167,7 +218,7 @@
         FINE + 'varying vec3 v; uniform sampler2D art; void main() { vec4 c = texture2D(art, v.xy); gl_FragColor = vec4(c.rgb * v.z, c.a); }');
       // The light behind them, as a thin line around
       edge = program('attribute vec2 p; varying vec2 v; void main() { v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }',
-        FINE + 'varying vec2 v; uniform sampler2D art; uniform vec2 far; uniform vec3 rim; void main() { float a = 0.; for (int i = 0; i < 12; i++) { float t = float(i) * .5236; a = max(a, texture2D(art, v + vec2(cos(t), sin(t)) * far).a); } gl_FragColor = vec4(rim, 1.) * a * .85; }');
+        FINE + 'varying vec2 v; uniform sampler2D art; uniform vec2 far; uniform vec3 rim; void main() { float a = 0.; for (int i = 0; i < 12; i++) { float t = float(i) * .5236; a = max(a, texture2D(art, v + vec2(cos(t), sin(t)) * far).a); } a = smoothstep(.3, .85, a); gl_FragColor = vec4(rim, 1.) * a * .85; }');
       buffer = gl.createBuffer();
       quad = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -224,18 +275,30 @@
   function flat(M, J, below, above, px, k, ox, oy, mood, left) {
     page ||= K.canvas(px * 2, px); if (page.height !== px) { page.width = px * 2; page.height = px; }
     const g = page.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px * 2, px);
+    // The rows y0 to y1 of a piece: its point a goes to b, and its way d to the way e, t times as long and c as wide
+    const lay = (q, n, [a, d], [b, e], t, c, y0, y1) => {
+      const [x, y, w, h] = q.o, v = q.at[3] / h, m = [e[0] * d[0] * t + e[1] * d[1] * c, e[1] * d[0] * t - e[0] * d[1] * c, e[0] * d[1] * t - e[1] * d[0] * c, e[1] * d[1] * t + e[0] * d[0] * c];
+      g.setTransform(k, 0, 0, k, ox + px * n, oy); g.translate(...J.hip); g.rotate(I.rad(J.p.rot)); g.translate(-J.hip[0], -J.hip[1]);
+      g.transform(...m, b[0] - m[0] * a[0] - m[2] * a[1], b[1] - m[1] * a[0] - m[3] * a[1]);
+      if (y1 > y0) g.drawImage(M.im, q.at[0], q.at[1] + (y0 - y) * v, q.at[2], (y1 - y0) * v, x, y0, w, y1 - y0);
+    };
     [below, above].forEach((list, n) => {
-      for (const [name, where, , turned] of list) {
-        if (!M.parts[name]) continue;
+      for (const [name, where, , turned, part] of list) {
+        if (!has(M, name, where)) continue;
         const S = hung(M, J, name, where);
-        for (const q of pieces(M, name, mood, left)) S.forEach((s, i) => {
-          const [x, y, w, h] = q.o, { a, d } = q.seg[i], v = q.at[3] / h, c = thick(M, J, name, q, turned), t = s.m / s.l;
-          const cutAt = S.length > 1 ? K.clamp(q.j[1][1], y, y + h) : 0, down = q.j[1][1] > q.j[0][1], y0 = S.length < 2 || !i === down ? y : cutAt - 6, y1 = S.length < 2 || !i !== down ? y + h : cutAt + 6;
-          const e = [s.d[0] * d[0] * t + s.d[1] * d[1] * c, s.d[1] * d[0] * t - s.d[0] * d[1] * c, s.d[0] * d[1] * t - s.d[1] * d[0] * c, s.d[1] * d[1] * t + s.d[0] * d[0] * c];
-          g.setTransform(k, 0, 0, k, ox + px * n, oy); g.translate(...J.hip); g.rotate(I.rad(J.p.rot)); g.translate(-J.hip[0], -J.hip[1]);
-          g.transform(...e, s.a[0] - e[0] * a[0] - e[2] * a[1], s.a[1] - e[1] * a[0] - e[3] * a[1]);
-          if (y1 > y0) g.drawImage(M.im, q.at[0], q.at[1] + (y0 - y) * v, q.at[2], (y1 - y0) * v, x, y0, w, y1 - y0);
-        });
+        for (const q of pieces(M, name, mood, left)) {
+          const c = thick(M, J, name, q, turned), [, y, , h] = q.o, at = K.clamp(q.j[1][1], y, y + h), down = q.j[1][1] > q.j[0][1];
+          if (q.limb && part !== 2) {                    // the elbow or the knee: a few turns between one half and the other
+            const [u, v] = S.map(s => Math.atan2(s.d[1], s.d[0])), turn = Math.atan2(Math.sin(v - u), Math.cos(v - u));
+            for (let i = 1; i < 6; i++)
+              lay(q, n, [q.j[1], q.seg[0].d], [S[1].a, [Math.cos(u + turn * i / 6), Math.sin(u + turn * i / 6)]], 1, c, at - 4, at + 4);
+          }
+          S.forEach((s, i) => {
+            if (part && part !== i + 1) return;
+            const all = S.length < 2, over = q.limb ? 1 : 10 / Math.abs(c);
+            lay(q, n, [q.seg[i].a, q.seg[i].d], [s.a, s.d], s.m / s.l, c, all || !i === down ? y : at - over, all || !i !== down ? y + h : at + over);
+          });
+        }
       }
     });
     return page;

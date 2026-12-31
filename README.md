@@ -98,7 +98,7 @@ assets/img/kombat-logo.webp the game's logo
 
 In a `-map.webp`, red is how near each part is, green is what flows and blue is what glows.
 
-Each fighter is an illustration cut in pieces: head, torso, hips, sleeves, forearms, legs and
+Each fighter is an illustration cut in pieces: head, torso, hips, whole arms and legs, and
 boots, with three faces (calm, shouting and in pain). `<id>.webp` holds the pieces and
 `<id>.json` says where each one is and where its joints are. The game hangs them from one
 skeleton and bends them with it, so every fighter has every move, and draws the stage's light
