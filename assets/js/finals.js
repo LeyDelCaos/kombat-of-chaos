@@ -29,7 +29,7 @@
 
   // Each scene: end, its frames; at(s, t), what happens; back / front, what is drawn
   const SCENES = {
-    // Misael: one last scream, and the rival comes apart
+    // Mayza: one last scream, and the rival comes apart
     scream: { end: 210, at(s, t) {
       const { w, l, d } = s;
       if (t === 1) w.anim = 'growl';

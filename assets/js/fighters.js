@@ -28,7 +28,7 @@
   // aura: the fighter's colour, for their effects, portraits and bars
   // s1, s2: the two special moves (special, down + special) · super: "Caos Total" · final: their Caos Final
   const BAND = [
-    { id: 'misael', name: 'MISAEL', role: 'voice', aura: '#3c8cff', stage: 'un-nuevo-origen',
+    { id: 'misael', name: 'MAYZA', role: 'voice', aura: '#3c8cff', stage: 'un-nuevo-origen',
       stats: { speed: 1.02, power: 1.03, guard: 1.03, reach: 1 },
       look: { tool: 'mic', power: 'bolt' },
       s1: { kind: 'shot', shape: 'wave', speed: 15, dmg: 11, w: 80, h: 130, y: 250, start: 13, recover: 19, pose: 'scream' },

@@ -36,6 +36,7 @@
   const scenery = (g, s, a = .6, drift = 1) => {
     K.drawStage(g, s, Math.sin(frame / 400) * 260 * drift, frame, A.beat()); K.drawAir(g, s, 0, frame, A.beat()); dark(g, a);
   };
+  const version = g => U.text(g, 'v' + K.VERSION, W - 24, 700, 18, { align: 'right', color: '#8f8078', line: 4, upper: false });
   const hint = (g, text, y = 694) => U.text(g, text, W / 2, y, 19, { align: 'center', color: '#b9aea4', line: 5 });
   // A list of choices, for keys, pads and taps. items: { label, act, value, turn(±1), off }
   function List(make, { x = W / 2, y = 330, gap = 58, w = 470, size = 34 } = {}) {
@@ -132,7 +133,7 @@
       if (rush) { K.logo.rush(g, rush, W / 2, 110, LOGO); return; }
       const w = LOGO * (1.25 - .25 * K.out(G.t / 24)); K.logo.draw(g, W / 2, 110 + (LOGO - w) * .3, w, { beat: A.beat() });
       if (frame % 70 < 48) U.text(g, tx(K.touch ? 'tap_start' : 'press_start'), W / 2, 640, 38, { align: 'center', line: 9 });
-      U.text(g, `© 2006 - 2026 Ley del Caos · Deivid21 · v${K.VERSION}`, W / 2, 700, 18, { align: 'center', color: '#a08e84', line: 4, upper: false });
+      U.text(g, `© 2006 - 2026 Ley del Caos. ${tx('rights')}`, W / 2, 700, 18, { align: 'center', color: '#a08e84', line: 4, upper: false }); version(g);
     },
   };
 
@@ -156,7 +157,7 @@
       const who = K.roster()[Math.floor(frame / 450) % K.roster().length];
       stand(g, who, 930, 716, -1, frame % 450 > 300 ? ({ guitar: 'rocking', mic: 'winmic', sticks: 'windrum' }[who.look.tool] || 'win') : 'idle', { z: 1.36 });
       K.logo.draw(g, 330, 10, 440, { beat: A.beat() });
-      menu.draw(g); U.text(g, 'v' + K.VERSION, W - 24, 700, 18, { align: 'right', color: '#8f8078', upper: false });
+      menu.draw(g); version(g);
     },
   };
   const LEVELS = ['easy', 'normal', 'hard', 'chaos_level'], onOff = v => tx(v ? 'turned_on' : 'turned_off'), cycle = (key, n) => d => {
@@ -496,7 +497,7 @@
   G.draw = g => {
     S[G.scene].draw(g);
     if (fade > 0) { g.fillStyle = `rgba(0,0,0,${K.clamp(fade, 0, 1)})`; g.fillRect(0, 0, W, H); }
-    if (A.muted()) U.text(g, tx('muted'), W - 20, H - 14, 18, { align: 'right', color: '#ffb43a', line: 5 });
+    if (A.muted()) U.text(g, tx('muted'), W - 24, H - 46, 18, { align: 'right', color: '#ffb43a', line: 5 });
   };
   G.busy = () => G.scene === 'fight';
 })();

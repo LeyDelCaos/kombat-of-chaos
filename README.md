@@ -13,7 +13,7 @@ Version 1.1.
 
 ## The game
 
-- **Fighters:** Misael (voice), Christian and Daniel (guitars), Eduardo (bass) and Nikolas
+- **Fighters:** Mayza (voice), Christian and Daniel (guitars), Eduardo (bass) and Nikolas
   (drums). Each has two special moves, a Caos Total and a Caos Final made from their
   instrument, and their own speed, power and guard. El Caos, the creature on the cover of Un
   Nuevo Origen, is the final boss. Deivid21, the light technician, is a secret fighter: beat

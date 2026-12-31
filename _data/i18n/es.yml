@@ -35,6 +35,7 @@ screens:
   loading: 'Cargando'
   press_start: 'Presiona start'
   tap_start: 'Toca la pantalla'
+  rights: 'Todos los derechos reservados.'
   arcade: 'Arcade'
   versus: '2 jugadores'
   training: 'Entrenamiento'
