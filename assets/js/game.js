@@ -57,7 +57,7 @@
     history.replaceState(null, '', location.pathname);
     if (!alone) { K.install.wanted = !apple; G.first = apple ? 'installhelp' : 'menu'; }
   }
-  if ('serviceWorker' in navigator && body.dataset.sw) navigator.serviceWorker.register(body.dataset.sw).catch(() => {});
+  if ('serviceWorker' in navigator && body.dataset.sw) navigator.serviceWorker.register(body.dataset.sw).then(r => r.update()).catch(() => {});   // looks for a new version each time it opens
 
   // ── Full screen, and sideways ─────────────────────────
   // On a phone or tablet, turning it sideways hides the browser's bars; so does any touch while
