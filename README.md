@@ -41,7 +41,8 @@ numpad, player 2 also has , . / ; and '. M mutes and Esc goes back.
 On a phone or tablet, turning it sideways fills the screen, without the browser's bars; a touch
 does it too. Upright, a notice offers to play sideways: the phone turns the screen or, where the
 browser can't ask it to, the page turns the game. F fills the screen on a computer, and Options
-turns it on or off. iPhones only allow it to the installed app.
+turns it on or off. iPhones only allow it to the installed app. Elsewhere the installed app opens
+full screen by itself, and a touch gets rid of the system's bars if they show.
 
 - **Chains:** punch, punch, punch; after a blow lands, a kick or a special can follow. Down +
   punch sends the rival up, to keep hitting before they land.

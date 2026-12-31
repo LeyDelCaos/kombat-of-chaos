@@ -62,23 +62,27 @@
   // ── Full screen, and sideways ─────────────────────────
   // On a phone or tablet, turning it sideways hides the browser's bars; so does any touch while
   // they show. Options turns it off. With a mouse it is the F key or Options. iPhones don't let
-  // pages do it: there, the installed app opens full screen.
+  // pages do it: there, the installed app opens full screen. Elsewhere the installed app should
+  // too, but some phones, and computers, leave their bars on it, so it can ask as well.
   const root = document.documentElement, finger = K.touch, portrait = matchMedia('(orientation: portrait)');
   const open = root.requestFullscreen || root.webkitRequestFullscreen, close = document.exitFullscreen || document.webkitExitFullscreen;
   const filled = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  let trying = false, waiting = null;
-  // A no is never final: Chrome also says it when the page has just lost the focus
+  let tried = -1e4, waiting = null;
+  // A no is never final: Chrome also says it when the page has just lost the focus. Nor is
+  // silence: a phone that is turning may never answer, so it can be asked again soon
   async function fill() {
-    if (filled()) return true; if (trying) return false;
-    trying = true;
+    if (filled()) return true; if (performance.now() - tried < 1200) return false;
+    tried = performance.now();
     try {
       await open.call(root, { navigationUI: 'hide' });
       if (finger && !portrait.matches) screen.orientation?.lock?.('landscape').catch(() => {});  // stays sideways if the phone tilts
       return true;
-    } catch { return false; } finally { trying = false; }
+    } catch { return false; } finally { tried = -1e4; }
   }
-  const wanted = () => finger && K.options.full && K.screen.can() && !filled();
-  K.screen.can = () => !!open && !alone && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
+  // The installed app has nothing to ask for while its window takes the whole screen
+  const bars = () => { const a = [window.innerWidth, window.innerHeight].sort((x, y) => x - y), b = [screen.width, screen.height].sort((x, y) => x - y); return b[0] - a[0] > 8 || b[1] - a[1] > 8; };
+  const wanted = () => finger && K.options.full && K.screen.can() && !filled() && (!alone || bars());
+  K.screen.can = () => !!open && !(alone && apple) && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
   K.screen.on = () => finger ? K.options.full : filled();
   K.screen.turn = () => {
     const on = !K.screen.on(); if (finger) { K.options.full = on; K.saveOptions(); }
