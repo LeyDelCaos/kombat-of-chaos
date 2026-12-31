@@ -42,7 +42,7 @@ screens:
   how_to_play: 'How to play'
   options: 'Options'
   exit: 'Back to the site'
-  install: 'Install app'
+  install: 'Install game'
   credits: 'Credits'
   back: 'Back'
   level: 'Difficulty'

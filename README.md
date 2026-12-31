@@ -55,9 +55,9 @@ turns it on or off. iPhones only allow it to the installed app.
 ## Install it as an app
 
 The game is a web app: installed, it opens full screen with its own icon and works offline.
-Where the browser offers it (Chrome, Edge, Android), the game's menu shows **Install app**;
+Where the browser offers it (Chrome, Edge, Android), the game's menu shows **Install game**;
 on an iPhone or iPad it explains how: in Safari, Share › Add to Home Screen.
-Opening the game with `?install` goes straight to the menu with **Install app** picked, or to
+Opening the game with `?install` goes straight to the menu with **Install game** picked, or to
 the how-to on an iPhone or iPad.
 
 ## Structure

@@ -51,7 +51,7 @@
   addEventListener('appinstalled', () => { offer = null; });
   K.install.can = () => !alone && (!!offer || apple);
   K.install.ask = () => { if (offer) { offer.prompt(); offer.userChoice.finally(() => { offer = null; }); } else G.go('installhelp'); };
-  // Opened with ?install (from the band's site): straight to the menu with Install app picked
+  // Opened with ?install (from the band's site): straight to the menu with Install game picked
   // as soon as the browser offers it, or to the how-to on an iPhone or iPad
   if (new URLSearchParams(location.search).has('install') || location.hash === '#install') {
     history.replaceState(null, '', location.pathname);
