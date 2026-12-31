@@ -47,7 +47,7 @@ const CACHE = 'kombat-{{ site.time | date: "%s" }}';
 const BASE = '{{ "/" | relative_url }}';
 const FILES = [
   '', 'es/', 'pt/', 'manifest.webmanifest', 'es/manifest.webmanifest', 'pt/manifest.webmanifest', 'assets/css/kombat.css',
-  {% for f in site.static_files %}{% if f.path contains '/assets/' %}{% unless f.path contains '/css/' or f.path contains '.txt' %}'{{ f.path | remove_first: '/' }}',
+  {% for f in site.static_files %}{% if f.path contains '/assets/' %}{% unless f.path contains '/css/' or f.path contains '.txt' or f.path contains 'banner' %}'{{ f.path | remove_first: '/' }}',
   {% endunless %}{% endif %}{% endfor %}
 ].map(f => BASE + f);
 

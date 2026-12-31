@@ -1,5 +1,7 @@
 # Kombat of Chaos
 
+![Kombat of Chaos: the band and the logo, with El Caos over the name](assets/img/banner.jpg)
+
 The hidden fighting game of [Ley del Caos](https://leydelcaos.com): one-on-one fights in the
 spirit of the 90s arcades, drawn in HD, with the band as fighters and the covers of its
 records as stages.
@@ -96,6 +98,7 @@ assets/img/stages/       the covers made wide (<stage>.webp), what moves in each
 assets/img/icons/        the app's icons
 assets/img/kombat-letters.webp the game's logo: its letters
 assets/img/kombat-face.webp    and its face, with the jaw apart, below
+assets/img/banner.jpg    what a shared link shows
 ```
 
 In a `-map.webp`, red is how near each part is, green is what flows and blue is what glows.
