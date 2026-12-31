@@ -70,7 +70,7 @@
     </div>
   </div>
   <script id="kombat-text" type="application/json">{{ text.screens | jsonify }}</script>
-  {% assign scripts = "core,ink,fighters,poses,faces,body,rig,stages,effects,audio,input,combat,finals,hud,screens,game" | split: "," %}
+  {% assign scripts = "core,ink,fighters,poses,puppet,rig,stages,effects,audio,input,combat,finals,hud,screens,game" | split: "," %}
   {%- for js in scripts %}
   <script src="{{ '/assets/js/' | append: js | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
   {%- endfor %}

@@ -88,14 +88,6 @@
     g.translate(9 * soft, -7 * soft); g.globalAlpha = glow; g.fillStyle = mix(base, '#ffffff', .2); g.fill(path);
     g.restore();
   };
-  // Real cloth over a painted shape: the folds of the band's own clothes, light and dark around a
-  // middle grey (assets/img/fighters/cloth-*.webp). p, ang: a bone · box: where, from it · crop: the part used
-  I.weave = (g, path, name, p, ang, box, crop, a = .85) => {
-    const im = K.img('fighters/cloth-' + name); if (!K.ready(im)) return;
-    g.save(); g.clip(path); g.translate(p[0], p[1]); g.rotate(-rad(ang)); g.globalCompositeOperation = 'overlay'; g.globalAlpha = a;
-    if (box[2] < 0) { g.scale(-1, 1); g.drawImage(im, ...crop, -box[0], box[1], -box[2], box[3]); } else g.drawImage(im, ...crop, ...box);
-    g.restore();
-  };
   // Creases and seams: short curves [x0, y0, cx, cy, x1, y1], kept inside a shape
   I.lines = (g, path, list, color, w = 2.2) => {
     g.save(); if (path) g.clip(path);

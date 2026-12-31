@@ -52,22 +52,7 @@
     const p = I.poly([[x + slant, y], [x + w, y], [x + w - slant, y + h], [x, y + h]]);
     g.fillStyle = fill; g.fill(p); if (edge) { g.strokeStyle = edge; g.lineWidth = line; g.stroke(p); } return p;
   };
-  // A portrait over its fighter's colour: the model close up. Without it, the painted one, and for Deivid21 his flat head
-  const heads = {};
-  function drawnHead(def) {
-    if (!heads[def.id]) {
-      const m = K.rig.model(def, 'idle0');
-      for (let i = 0; i < 40; i++) K.rig.step(m, 1);
-      K.rig.paint(m, { rim: def.aura, shade: 'rgba(0,0,0,0)' }, 2.4);
-      const c = heads[def.id] = K.canvas(420, 420), k = m.cv.width / K.rig.SIZE, n = K.rig.point(m.J, m.J.neck);
-      c.getContext('2d').drawImage(m.cv, (K.rig.OX + n[0] - 62) * k, (K.rig.OY + n[1] - 100) * k, 142 * k, 142 * k, 0, 0, 420, 420);
-    }
-    return heads[def.id];
-  }
-  U.face = (def, mood) => {
-    const near = K.rig.portrait(def, mood);
-    if (near) return near; if (def.secret) return drawnHead(def); const im = K.img('fighters/portrait-' + def.id); return K.ready(im) ? im : null;
-  };
+  // A portrait over its fighter's colour. mood: 0 calm, 1 shouting, 2 in pain
   U.portrait = (g, def, x, y, size, { flip = false, path, dim = 0, back = true, mood = 0 } = {}) => {
     g.save(); g.clip(path || I.poly([[x, y], [x + size, y], [x + size, y + size], [x, y + size]]));
     if (back) {
@@ -75,7 +60,8 @@
       r.addColorStop(0, K.mix(def.aura, '#0a0408', .35));
       r.addColorStop(1, '#0a0408'); g.fillStyle = r; g.fillRect(x - size, y - size, size * 3, size * 3);
     }
-    const im = U.face(def, mood); if (im) { g.translate(flip ? x + size : x, y); if (flip) g.scale(-1, 1); g.drawImage(im, 0, 0, size, size); }
+    const im = K.rig.portrait(def, mood);
+    if (im) { g.translate(flip ? x + size : x, y); if (flip) g.scale(-1, 1); g.drawImage(im, 0, 0, size, size); }
     g.restore(); if (dim) { g.save(); g.globalAlpha = dim; g.fillStyle = '#050308'; g.fill(path); g.restore(); }
   };
 
@@ -207,7 +193,7 @@
     }
     I.lightOff(g);
     const z = 470, x = (d > 0 ? 60 : W - 60 - z) + (1 - k) * -300 * d + s.t * 1.4 * d;
-    U.portrait(g, s.f.def, x, y - z * (K.rig.portrait(s.f.def, 1) ? K.rig.EYES : s.f.def.eyes), z, { back: false, flip: d < 0, mood: 1 });
+    U.portrait(g, s.f.def, x, y - z * K.rig.EYES, z, { back: false, flip: d < 0, mood: 1 });
     g.restore();
     g.save();
     g.strokeStyle = '#ffffff';

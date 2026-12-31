@@ -30,7 +30,6 @@
     S[G.scene]?.leave?.(); G.scene = document.body.dataset.scene = name; G.t = 0; fade = 1; N.clear(); S[name].enter?.(data);
   };
   G.leave = () => { A.stop(); location.href = document.body.dataset.home || '/'; };
-  const HEADS = [...K.BAND, K.BOSS].map(f => 'fighters/head-' + f.id), FACES = [...K.BAND, K.BOSS].map(f => 'fighters/portrait-' + f.id);
 
   // ── Pieces the screens share ──────────────────────────
   const dark = (g, a) => { g.fillStyle = `rgba(6,2,8,${a})`; g.fillRect(0, 0, W, H); };
@@ -68,7 +67,7 @@
   // Fighters standing on a screen
   const crew = {};
   function stand(g, def, x, y, facing, anim, { z = 1, rim, shade = 'rgba(0,0,0,.5)', a = 1 } = {}) {
-    const m = crew[def.id + facing] ||= K.rig.model(def, anim); if (m.anim !== anim) { m.anim = anim; }
+    const m = crew[def.id + facing] ||= Object.assign(K.rig.model(def, anim), { facing }); if (m.anim !== anim) { m.anim = anim; }
     if (m.seen !== frame) {
       K.rig.step(m, .2);
       if (!m.cv || (frame + m.def.id.length) % 2 === 0) K.rig.paint(m, { rim: rim || def.aura, shade }, Math.min(1.4, K.scale * z)); m.seen = frame;
@@ -81,11 +80,11 @@
   S.loading = {
     enter() {
       const fonts = document.fonts ? ['400 40px "New Rocker"', 'italic 800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f).catch(() => {})) : [];
-      const pictures = ['kombat-logo', ...(K.body.can() ? ['fighters/head-caos', 'fighters/portrait-caos'] : [...HEADS, ...FACES]), 'logo', 'fighters/skin-caos', 'fighters/print-christian', 'fighters/print-nikolas', ...(K.body.can() ? [] : K.CLOTH), ...K.stageFiles(K.STAGES[0])];
-      const all = [...fonts, ...pictures.map(p => K.load([p])), ...K.BAND.map(f => K.body.load(f.id).wait)]; toLoad = all.length;
+      const pictures = ['kombat-logo', ...K.stageFiles(K.STAGES[0])];
+      const all = [...fonts, ...pictures.map(p => K.load([p])), ...[...K.BAND, K.SECRET, K.BOSS].map(f => K.puppet.load(f.id).wait)];
+      toLoad = all.length;
       Promise.all(all.map(p => Promise.resolve(p).then(() => { loaded++; }))).then(() => {
         if (G.scene === 'loading') G.go(G.first || 'title');
-        [K.SECRET, K.BOSS].forEach(f => K.body.load(f.id));
       });
     },
     step() {}, draw(g) {

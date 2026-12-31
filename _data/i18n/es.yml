@@ -209,6 +209,7 @@ screens:
   # The credits page: a heading and its line
   credits_text:
     - ['Idea y juego', 'Deivid Ignacio Parra (Deivid21), para Ley del Caos']
+    - ['Ilustraciones de los luchadores', 'Deivid Ignacio Parra (Deivid21)']
     - ['La banda', 'Misael Parra · Christian Román · Daniel Soto · Eduardo Correa · Nikolas Guzmán']
     - ['Escenarios, desde las carátulas de', 'Eduardo Correa · Diego Castillo (Material Grotesco) · Danilo Valdivia Mayor (Beffect, 2008)']
     - ['Retratos de la 1.x', 'Rafael Oteiza']

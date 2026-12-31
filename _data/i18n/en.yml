@@ -209,6 +209,7 @@ screens:
   # The credits page: a heading and its line
   credits_text:
     - ['Idea and game', 'Deivid Ignacio Parra (Deivid21), for Ley del Caos']
+    - ['Drawings of the fighters', 'Deivid Ignacio Parra (Deivid21)']
     - ['The band', 'Misael Parra · Christian Román · Daniel Soto · Eduardo Correa · Nikolas Guzmán']
     - ['Stages, from the covers by', 'Eduardo Correa · Diego Castillo (Material Grotesco) · Danilo Valdivia Mayor (Beffect, 2008)']
     - ['Portraits of 1.x', 'Rafael Oteiza']

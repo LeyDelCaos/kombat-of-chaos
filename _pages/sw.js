@@ -39,7 +39,7 @@ permalink: /sw.js
 
 // Kombat of Chaos offline: the game's pages, scripts, styles and pictures are kept in a cache
 // named after this build, so an installed game opens without a connection. Pages, scripts,
-// styles, manifests and the fighters' models are asked from the network first, so a new version
+// styles, manifests and the fighters' drawings are asked from the network first, so a new version
 // runs whole as soon as there is one (the cache is only the fallback offline); pictures come
 // from the cache first.
 // A new build drops the old cache.
@@ -69,7 +69,7 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match(BASE))));
     return;
   }
-  if (/\.(js|css|webmanifest|bin)$/.test(url.pathname)) {
+  if (/\.(js|css|webmanifest)$|\/assets\/fighters\//.test(url.pathname)) {
     e.respondWith(fetch(req).then(save).catch(() => caches.match(req, { ignoreSearch: true })));
     return;
   }

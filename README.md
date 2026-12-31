@@ -67,9 +67,8 @@ assets/js/core.js        measures, maths, the page's text, the options and the p
 assets/js/ink.js         the pen: ink outlines, painted light and glows
 assets/js/fighters.js    who fights: looks, numbers and moves
 assets/js/poses.js       the poses and animations of the skeleton
-assets/js/faces.js       the drawn faces: calm, shouting and in pain
-assets/js/body.js        the bodies in three dimensions, coloured and inked like a cartoon (WebGL 2)
-assets/js/rig.js         the fighters put together: skeleton, instruments, prints, portraits, light from behind
+assets/js/puppet.js      the drawings that move: each piece hung from the skeleton (WebGL, or without it)
+assets/js/rig.js         the fighters put together: instruments, energy, portraits, light from behind
 assets/js/stages.js      the stages: the shader that moves the covers, and what each one adds
 assets/js/effects.js     sparks, shockwaves, projectiles, and fighters that come apart
 assets/js/audio.js       sounds and the metal themes (Web Audio API, with no files)
@@ -90,9 +89,8 @@ _pages/                  the game in English, its manifest and the service worke
 _pages/lang/<lang>/      the game and its manifest in each other language (es → /es/, pt → /pt/)
 assets/css/kombat.css    the picture, the touch pad and the turn-your-phone pop-up
 assets/fonts/            New Rocker and Barlow Condensed, with their license
-assets/img/fighters/     El Caos and the prints on the shirts, and the flat fighters for browsers without WebGL 2
-assets/fighters/         the fighters: bodies, heads, clothes and shoes, one file each
-_models/                 the scripts that make them (not part of the site)
+assets/fighters/         the fighters: a picture with the pieces of each one, and where they go
+_art/                    the scripts that cut the illustrations in pieces (not part of the site)
 assets/img/stages/       the covers made wide (<stage>.webp), what moves in each (<stage>-map.webp) and the floors
 assets/img/icons/        the app's icons
 assets/img/kombat-logo.webp the game's logo
@@ -100,18 +98,17 @@ assets/img/kombat-logo.webp the game's logo
 
 In a `-map.webp`, red is how near each part is, green is what flows and blue is what glows.
 
-Each fighter is a caricature: a human body with a big head of its own, dressed with cloth that
-Blender let fall on it in three positions. The game blends them as arms and legs bend, draws the
-face that goes with the moment (calm, shouting or in pain) and colours it all in three flat
-tones with an ink line around. The portraits are the same heads, up close. Without WebGL 2 the
-fighters are drawn flat. `_models/heads.py` holds each one's features and `_models/feet.py` the
-shoes. To make the models again, with a clone of [MakeHuman](https://github.com/makehumancommunity/makehuman):
+Each fighter is an illustration cut in pieces: head, torso, hips, sleeves, forearms, legs and
+boots, with three faces (calm, shouting and in pain). `<id>.webp` holds the pieces and
+`<id>.json` says where each one is and where its joints are. The game hangs them from one
+skeleton and bends them with it, so every fighter has every move, and draws the stage's light
+around them. To cut them again, with the original illustrations (`select.jpg`, `boss.jpg` and
+`deivid.jpg`, kept apart from this repository) and the UnifrakturCook font for the cap:
 
 ```
-pip install bpy numpy
-cd _models
-MAKEHUMAN=path/to/makehuman python3 dress.py misael
-MAKEHUMAN=path/to/makehuman python3 pack.py misael
+pip install opencv-python-headless numpy pillow
+cd _art
+ART=path/to/illustrations CAP_FONT=path/to/UnifrakturCook-Bold.ttf python3 atlas.py misael
 ```
 
 The version is `VERSION` at the top of `assets/js/core.js`. `_config.yml` explains how to add
@@ -123,9 +120,7 @@ another language.
 - Cover art behind the stages: Eduardo Correa (Un Nuevo Origen, Instintivo, Posesión Infernal,
   Tierra Bendita and Origen), Diego Castillo (Material Grotesco) and Danilo Valdivia Mayor
   (Beffect, 2008).
-- The fighters are caricatures of the band, drawn after its 2026 photo; Deivid21's, after his own.
-- The bodies start from the human mesh of [MakeHuman](http://www.makehumancommunity.org), given
-  to the public domain (CC0).
+- The fighters' illustrations: Deivid Ignacio Parra (Deivid21).
 - Arcade portraits of version 1: Rafael Oteiza
   ([RafaOteiza](https://github.com/RafaOteiza)), used with his permission.
 - Fonts: New Rocker (Impallari Type) and Barlow Condensed (The Barlow Project Authors), under
@@ -141,5 +136,6 @@ Copyright (C) 2017 - 2026 Deivid Ignacio Parra (Deivid21)
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 
-The license covers the code. The band's name, logos, music, photos and cover art, in
-`assets/img/`, belong to Ley del Caos and their authors, all rights reserved.
+The license covers the code. The band's name, logos, music and cover art, in `assets/img/`, and
+the fighters' illustrations, in `assets/fighters/`, belong to Ley del Caos and their authors, all
+rights reserved.
