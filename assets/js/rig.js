@@ -28,7 +28,7 @@
 
   // ── The skeleton ──────────────────────────────────────
   // Joints from a pose, in the fighter's own space: feet at 0,0, y down, facing right
-  R.solve = (p, def, f) => K.puppet.solve(f ? { ...p, mood: mood(f) } : p, K.puppet.model(def.id));
+  R.solve = (p, def, f) => K.puppet.solve(f ? { ...p, mood: mood(f), air: f.y < 0 } : p, K.puppet.model(def.id));
   // A joint, with the whole body's turn applied
   R.point = (J, q) => {
     const a = I.rad(J.p.rot), dx = q[0] - J.hip[0], dy = q[1] - J.hip[1];

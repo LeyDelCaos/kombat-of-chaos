@@ -85,6 +85,8 @@ def foot(n,P,u):
     d=P['boot']; c,a,j,o,k=straight(d); uu=d.get('unit',u); an=(j[1]-o)*k; to=(j[2]-o)*k; f=(to-an)/np.hypot(*(to-an)); Y,X=np.mgrid[0:c.shape[0],0:c.shape[1]]; q=uu/k; fwd=((X-an[0])*f[0]+(Y-an[1])*f[1])*q; up=((X-an[0])*f[1]-(Y-an[1])*f[0])*q
     H=dict(misael=5,daniel=5,deivid=4,eduardo=3,christian=3,nikolas=3)[n]; row=(np.abs(up-H)<1)&(a>.5); lo,hi=fwd[row].min(),fwd[row].max(); hi=min(hi,lo+26); m=(lo+hi)/2; r=(hi-lo)/2; dome=np.clip((r-np.hypot(fwd-m,up-H))/q/1.5+.5,0,1); s=np.where(up<H,1,dome); a=a*s.astype(np.float32)
     c=calm(c,.5) if n in('eduardo','nikolas','christian') else c; c=inked(c,a,1.3*k/uu); at=an+(f*m+np.array([f[1],-f[0]])*H)/q; g=rigid(c,a,o,[o+at/k,o+(at+f*40/(uu*SIZE)*k)/k],k,uu*SIZE); return g
+# where each arm hangs from, in game units from the neck: well inside the torso, so that no shoulder floats
+SHOULDERS=dict(misael=((25,11),(-49,5)),christian=((38,10),(-42,10)),daniel=((24,6),(-57,6)),eduardo=((23,4),(-58,4)),nikolas=((24,13),(-40,13)),deivid=((29,9),(-54,6)))
 def make(n):
     """all of a fighter"""
     if n=='caos': return caos()
@@ -105,7 +107,7 @@ def make(n):
     Q['arm']=strip(s,T,[Z.UP,Z.UP+Z.FORE]); n_=leg.shape[0]; Q['leg']=strip(leg,(np.arange(n_)+.5)/Z.R-26,[Z.THIGH,Z.THIGH+Z.SHIN])
     if n=='eduardo': Q['arm']['im']=fist(Q['arm']['im'])
     if n=='christian': Q['guard']=dict(P['sleeve'])
-    L=dict(misael=(0,5),daniel=(3,7),eduardo=(4,8),nikolas=(3,4),deivid=(0,2),christian=(0,0))[n]; rig=dict(rig,rear=(rig['rear'][0]+L[0]/u,rig['rear'][1]+L[1]/u),lead=(rig['lead'][0]-L[0]*.5/u,rig['lead'][1]+L[1]*.6/u)); rig=dict(rig,bone=dict(arm=Z.UP,fore=Z.FORE,thigh=Z.THIGH,shin=Z.SHIN)); return Q,rig
+    (x0,y0),(x1,y1)=[[round(v,1) for v in np.array(Q['torso']['j'][i],float)] for i in (0,2)]; f=124/np.hypot(x0-x1,y0-y1); rig=dict(rig,**{k:[round(x1+v[0]/f,1),round(y1+v[1]/f,1)] for k,v in zip(('lead','rear'),SHOULDERS[n])}); rig=dict(rig,bone=dict(arm=Z.UP,fore=Z.FORE,thigh=Z.THIGH,shin=Z.SHIN)); return Q,rig
 AWAY=dict(rear=[[(58,58),(88,52),(91,60),(72,80)],[(95,44),(118,40),(98,63)],[(34,152),(43,146),(43,160)],[(215,286),(233,253),(256,262),(256,307),(224,303)],[(20,240),(38,240),(56,275),(60,320),(62,360),(64,402),(40,402),(20,300)],[(58,546),(76,553),(98,585),(112,593),(182,591),(182,604),(58,604)],[(190,563),(200,553),(218,553),(228,573),(205,573)]],
     lead=[[(243,-5),(253,-5),(259,20),(255,34),(246,31)],[(296,84),(308,78),(308,131),(298,131)],[(290,66),(297,72),(290,76)],[(289,226),(320,226),(320,336),(287,336),(292,300),(286,270)],[(240,487),(251,460),(258,453),(251,479)],[(212,430),(216,412),(221,410),(220,428)]])
 def wood(d,name='',bare=True):

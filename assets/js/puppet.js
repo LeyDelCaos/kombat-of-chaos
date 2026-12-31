@@ -83,16 +83,16 @@
   // The joints of a pose, in the fighter's own space: feet at 0,0, y down, facing right
   const PLAIN = { bone: BONE, at: { lead: [34, 6], rear: [-52, 6] } };
   P.solve = (p, M) => {
-    M ||= PLAIN; const B = M.bone, fwd = Math.max(0, p.tw), aft = Math.min(0, p.tw);
+    M ||= PLAIN; const B = M.bone, turn = 1 - .1 * Math.abs(p.tw), fwd = Math.max(0, p.tw);
     const nb = p.nb - (M.rig?.low || 0) * Math.sin(Math.PI * K.clamp((p.nb - 70) / 95, 0, 1)) * (1 - Math.min(1, fwd));   // a big hand, kept below the face
     const leg = (a, b) => { const k = along([0, 0], a, B.thigh); return [k, along(k, b, B.shin)]; }, F = leg(p.ft, p.fs), N = leg(p.nt, p.ns);
     const hip = [p.x, -K.lerp(Math.max(F[1][1], N[1][1]) + B.sole, p.h, p.g)], put = (q, dx) => [hip[0] + q[0] + dx, hip[1] + q[1]];
     const up = 180 - p.lean, up2 = up - p.chest, waist = along(hip, up, B.low), neck = along(waist, up2, B.high), side = up2 - 90;
-    const from = ([x, y], dx) => along(along(neck, up2 + 180, y), side, x + dx), arm = (s, a, b) => {
+    const from = ([x, y], dx) => along(along(neck, up2 + 180, y), side, x * turn + dx), arm = (s, a, b) => {
       const e = along(s, a, B.arm); return [s, e, along(e, b, B.fore)];
     };
-    return { hip, waist, neck, chestAng: -(p.lean + p.chest), lowAng: -p.lean, headAng: -(p.lean + p.chest) * .55 - p.head, p, turn: 1 - .1 * Math.abs(p.tw),
-      farArm: arm(from(M.at.lead, -20 * fwd - 7 * aft), p.fa, p.fb), nearArm: arm(from(M.at.rear, 30 * fwd + 6 * aft), p.na, nb),
+    return { hip, waist, neck, chestAng: -(p.lean + p.chest), lowAng: -p.lean, headAng: -(p.lean + p.chest) * .55 - p.head, p, turn,
+      farArm: arm(from(M.at.lead, -5 * fwd), p.fa, p.fb), nearArm: arm(from(M.at.rear, 12 * fwd), p.na, nb),
       farLeg: [put([0, 0], B.hips), put(F[0], B.hips), put(F[1], B.hips)], nearLeg: [put([0, 0], -B.hips), put(N[0], -B.hips), put(N[1], -B.hips)] };
   };
 
@@ -105,9 +105,10 @@
   const ARMS = [['arm2', 'farArm', 1, 0, 2], ['arm', 'farArm', 1, 1, 2], ['arm', 'nearArm', 1, 0, 2]];
   function bones(M, J, where, name) {
     const u = M.unit;
-    if (name === 'foot') {                              // an ankle only gives so much
-      const [shin, foot] = where === 'farLeg' ? [J.p.fs, J.p.ff] : [J.p.ns, J.p.nf];
-      return [J[where][2], along(J[where][2], shin + K.clamp(90 + foot - shin, 62, 146), 40)];
+    if (name === 'foot') {                              // an ankle only gives so much, and toes stay over the floor
+      const [shin, foot] = where === 'farLeg' ? [J.p.fs, J.p.ff] : [J.p.ns, J.p.nf], heel = J[where][2], sole = M.bone.sole, room = (2 - heel[1]) / Math.hypot(40, sole);
+      const flat = J.p.rot || J.p.air || room >= 1 ? 0 : (Math.atan2(sole, 40) + Math.acos(Math.max(room, 0))) * 180 / Math.PI;
+      return [heel, along(heel, Math.max(shin + K.clamp(90 + foot - shin, 62, 146), Math.min(flat, 92)), 40)];
     }
     if (name === 'guard') {
       const s = J[where][0], j = M.parts.guard.j, a = Math.atan2(J[where][1][0] - s[0], J[where][1][1] - s[1]) * 180 / Math.PI, c = J.chestAng;
@@ -121,13 +122,16 @@
     }
     return J[where];
   }
-  // An arm raised over the shoulders goes behind the head
-  const lifted = (J, where) => J[where][1][1] < J.neck[1] - 6;
+  // An arm raised over the shoulders goes behind the head; the near one, when it crosses in front of the chest, over the chin
+  const crossed = J => J.p.na > 44 && J.p.na < 128;
+  const lifted = (J, where) => J[where][1][1] < J.neck[1] - 6 && !(where === 'nearArm' && crossed(J));
   // Which pieces go under what they hold, and which over it
   function order(M, J) {
     const up = ARMS.filter(l => lifted(J, l[1])), head = BODY[BODY.length - 1], under = M.rig.under ? BODY.filter(l => l[1].endsWith('Arm')) : [];
-    const rest = BODY.slice(0, -1).filter(l => !under.includes(l)); rest.splice(rest.findIndex(l => l[0] === 'torso'), 0, ...under);
-    return [[...rest, ...up, head], ARMS.filter(l => !up.includes(l))];
+    const over = crossed(J) && !M.rig.under ? BODY.filter(l => l[1] === 'nearArm') : [];
+    const rest = BODY.slice(0, -1).filter(l => !under.includes(l) && !over.includes(l));
+    rest.splice(rest.findIndex(l => l[0] === 'torso'), 0, ...under);
+    return [[...rest, ...up, head, ...over], ARMS.filter(l => !up.includes(l))];
   }
   // A piece's bones where the pose puts them
   function hung(M, J, name, where) {
