@@ -493,7 +493,11 @@
     } };
 
   // ── One frame ─────────────────────────────────────────
-  G.step = () => { frame++; G.t++; if (fade > 0) fade -= .09; S[G.scene].step(); };
+  G.step = () => {
+    frame++; G.t++; if (fade > 0) fade -= .09;
+    if (G.t < 30) N.tap = null;                          // a double tap is for the screen before, not for what this one has there
+    S[G.scene].step();
+  };
   G.draw = g => {
     S[G.scene].draw(g);
     if (fade > 0) { g.fillStyle = `rgba(0,0,0,${K.clamp(fade, 0, 1)})`; g.fillRect(0, 0, W, H); }

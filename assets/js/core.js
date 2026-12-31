@@ -61,7 +61,8 @@
     try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
   };
   K.save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
-  K.options = Object.assign({ level: 1, music: 7, sound: 8, effects: 1, full: true, shake: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1 }, read('kombat-options', {}));
+  // fill: full screen on phones. It was saved as `full`, which a double tap on Options could turn off unseen: it starts afresh
+  K.options = Object.assign({ level: 1, music: 7, sound: 8, effects: 1, fill: true, shake: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1 }, read('kombat-options', {}));
   K.saveOptions = () => K.save('kombat-options', K.options);
   K.unlocked = read('kombat-secret', 0) === 1;  // Deivid21, the hidden fighter (1.x saved the same key)
   K.unlock = () => { K.unlocked = true; K.save('kombat-secret', 1); };

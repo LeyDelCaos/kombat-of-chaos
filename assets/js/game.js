@@ -81,11 +81,11 @@
   }
   // The installed app has nothing to ask for while its window takes the whole screen
   const bars = () => { const a = [window.innerWidth, window.innerHeight].sort((x, y) => x - y), b = [screen.width, screen.height].sort((x, y) => x - y); return b[0] - a[0] > 8 || b[1] - a[1] > 8; };
-  const wanted = () => finger && K.options.full && K.screen.can() && !filled() && (!alone || bars());
+  const wanted = () => finger && K.options.fill && K.screen.can() && !filled() && (!alone || bars());
   K.screen.can = () => !!open && !(alone && apple) && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
-  K.screen.on = () => finger ? K.options.full : filled();
+  K.screen.on = () => finger ? K.options.fill : filled();
   K.screen.turn = () => {
-    const on = !K.screen.on(); if (finger) { K.options.full = on; K.saveOptions(); }
+    const on = !K.screen.on(); if (finger) { K.options.fill = on; K.saveOptions(); }
     const act = () => { if (on) fill(); else if (filled()) close.call(document); };
     if (navigator.userActivation?.isActive === false) waiting = act; else act();  // browsers only allow it right after a key or a lifted finger
   };
@@ -107,7 +107,7 @@
   const asking = () => finger && portrait.matches && !body.classList.contains('rotate-dismissed') && !body.classList.contains('kombat-turned');
   document.querySelector('[data-rotate-ok]')?.addEventListener('click', () => body.classList.add('rotate-dismissed'));
   document.querySelector('[data-rotate-full]')?.addEventListener('click', async () => {
-    K.options.full = true; K.saveOptions(); A.wake();
+    K.options.fill = true; K.saveOptions(); A.wake();
     const lock = K.screen.can() && await fill() && screen.orientation?.lock?.('landscape');
     if (lock) await Promise.race([lock.catch(() => {}), new Promise(done => setTimeout(done, 900))]);
     if (portrait.matches) { body.classList.add('kombat-turned'); size(); }
