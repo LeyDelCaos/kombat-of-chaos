@@ -26,7 +26,9 @@
   K.install = { can: () => false, ask: () => {}, wanted: false };  // filled in by game.js, like the next one
   K.screen = { can: () => false, on: () => false, turn: () => {} };
   let frame = 0, fade = 0;
-  G.go = (name, data) => { S[G.scene]?.leave?.(); G.scene = document.body.dataset.scene = name; G.t = 0; fade = 1; N.clear(); S[name].enter?.(data); };
+  G.go = (name, data) => {
+    S[G.scene]?.leave?.(); G.scene = document.body.dataset.scene = name; G.t = 0; fade = 1; N.clear(); S[name].enter?.(data);
+  };
   G.leave = () => { A.stop(); location.href = document.body.dataset.home || '/'; };
   const HEADS = [...K.BAND, K.BOSS].map(f => 'fighters/head-' + f.id), FACES = [...K.BAND, K.BOSS].map(f => 'fighters/portrait-' + f.id);
 
@@ -79,7 +81,7 @@
   S.loading = {
     enter() {
       const fonts = document.fonts ? ['400 40px "New Rocker"', 'italic 800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f).catch(() => {})) : [];
-      const pictures = ['kombat-logo', ...HEADS, ...FACES, 'fighters/skin-caos', 'fighters/print-christian', 'fighters/print-nikolas', ...(K.body.can() ? [] : K.CLOTH), ...K.stageFiles(K.STAGES[0])];
+      const pictures = ['kombat-logo', ...(K.body.can() ? ['fighters/head-caos', 'fighters/portrait-caos'] : [...HEADS, ...FACES]), 'logo', 'fighters/skin-caos', 'fighters/print-christian', 'fighters/print-nikolas', ...(K.body.can() ? [] : K.CLOTH), ...K.stageFiles(K.STAGES[0])];
       const all = [...fonts, ...pictures.map(p => K.load([p])), ...K.BAND.map(f => K.body.load(f.id).wait)]; toLoad = all.length;
       Promise.all(all.map(p => Promise.resolve(p).then(() => { loaded++; }))).then(() => {
         if (G.scene === 'loading') G.go(G.first || 'title');
@@ -88,7 +90,8 @@
     },
     step() {}, draw(g) {
       g.fillStyle = '#050206'; g.fillRect(0, 0, W, H); U.text(g, tx('loading'), W / 2, H / 2, 30, { align: 'center', color: '#8a6a5a' });
-      g.fillStyle = '#241016'; g.fillRect(W / 2 - 150, H / 2 + 34, 300, 5); g.fillStyle = '#ff6a1e'; g.fillRect(W / 2 - 150, H / 2 + 34, 300 * loaded / toLoad, 5);
+      g.fillStyle = '#241016';
+      g.fillRect(W / 2 - 150, H / 2 + 34, 300, 5); g.fillStyle = '#ff6a1e'; g.fillRect(W / 2 - 150, H / 2 + 34, 300 * loaded / toLoad, 5);
     },
   };
   const logo = new Image(); logo.src = document.body.dataset.logo || '';
@@ -96,7 +99,8 @@
   function wordmark(g, x, y, w) {
     const im = K.img('kombat-logo'); if (!K.ready(im)) return;
     const h = w * im.naturalHeight / im.naturalWidth, k = .35 + .65 * A.beat(); g.drawImage(im, x - w / 2, y, w, h);
-    I.lightOn(g); I.glow(g, x - w * .205, y + h * .571, w * .05, '#ff2a10', k); I.glow(g, x - w * .1, y + h * .556, w * .045, '#ff2a10', k); I.lightOff(g);
+    I.lightOn(g);
+    I.glow(g, x - w * .205, y + h * .571, w * .05, '#ff2a10', k); I.glow(g, x - w * .1, y + h * .556, w * .045, '#ff2a10', k); I.lightOff(g);
   }
   S.title = {
     step() {
@@ -105,16 +109,27 @@
     },
     draw(g) {
       scenery(g, K.STAGES[0], .34);
-      const line = [K.BAND[2], K.BAND[4], K.BAND[1], K.BAND[3], K.BAND[0]], at = [150, 1130, 380, 905, 640];
-      line.forEach((f, i) => stand(g, f, at[i], i === 4 ? 868 : i > 1 ? 822 : 780, i === 1 || i === 3 ? -1 : 1, 'idle', { z: i === 4 ? 1.16 : i > 1 ? 1.06 : .98, rim: '#ff8a3c', shade: 'rgba(8,2,6,.86)' }));
-      const v = g.createLinearGradient(0, 380, 0, H);
-      v.addColorStop(0, 'rgba(5,2,6,0)'); v.addColorStop(1, 'rgba(5,2,6,.86)'); g.fillStyle = v; g.fillRect(0, 380, W, H);
+      // Only the logos over the cover: the band's, small, presents; the game's takes the stage
+      let v = g.createRadialGradient(W / 2, 330, 80, W / 2, 330, 620);
+      v.addColorStop(0, 'rgba(120,24,8,.34)');
+      v.addColorStop(.5, 'rgba(20,4,8,.30)'); v.addColorStop(1, 'rgba(4,1,5,.72)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+      v = g.createLinearGradient(0, 470, 0, H);
+      v.addColorStop(0, 'rgba(5,2,6,0)'); v.addColorStop(1, 'rgba(5,2,6,.86)'); g.fillStyle = v; g.fillRect(0, 470, W, H);
       if (K.ready(logo)) {
-        const w = 250, h = w * logo.naturalHeight / logo.naturalWidth;
-        g.save(); g.shadowColor = '#000'; g.shadowBlur = 20; g.drawImage(logo, (W - w) / 2, 4, w, h); g.restore();
+        const w = 210, h = w * logo.naturalHeight / logo.naturalWidth, a = K.out(G.t / 40);
+        g.save();
+        g.globalAlpha = .92 * a; g.shadowColor = '#000'; g.shadowBlur = 16; g.drawImage(logo, (W - w) / 2, 26 - 10 * (1 - a), w, h); g.restore();
+        g.save();
+        g.globalAlpha = a * .55;
+        for (const d of [-1, 1]) {
+          const l = g.createLinearGradient(W / 2 + d * 125, 0, W / 2 + d * 390, 0);
+          l.addColorStop(0, '#d9b48a');
+          l.addColorStop(1, 'rgba(217,180,138,0)'); g.fillStyle = l; g.fillRect(d > 0 ? W / 2 + 125 : W / 2 - 390, 98, 265, 1.6);
+        }
+        g.restore();
       }
-      const w = 860 * (1.25 - .25 * K.out(G.t / 24)); wordmark(g, W / 2, 236 - w * .19, w);
-      if (frame % 70 < 48) U.text(g, tx(K.touch ? 'tap_start' : 'press_start'), W / 2, 610, 40, { align: 'center', line: 9 });
+      const w = 980 * (1.25 - .25 * K.out(G.t / 24)); wordmark(g, W / 2, 362 - w * .19, w);
+      if (frame % 70 < 48) U.text(g, tx(K.touch ? 'tap_start' : 'press_start'), W / 2, 622, 40, { align: 'center', line: 9 });
       U.text(g, `© 2006 - 2026 Ley del Caos · Deivid21 · v${K.VERSION}`, W / 2, 700, 18, { align: 'center', color: '#a08e84', line: 4, upper: false });
     },
   };
