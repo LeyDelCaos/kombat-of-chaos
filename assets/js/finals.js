@@ -213,7 +213,7 @@
           g.lineWidth = 3;
           g.globalAlpha = .8;
           const y = FLOOR - 30 - i * 62 + Math.sin(t / 3 + i) * 20;
-          g.beginPath(); g.moveTo(s.w.x + s.d * 90, FLOOR - 235); g.lineTo(s.l.x + s.d * 420, y); g.stroke();
+          g.beginPath(); g.moveTo(s.w.x + s.d * 175, FLOOR - 306); g.lineTo(s.l.x + s.d * 420, y); g.stroke();
         }
         I.lightOff(g);
       }

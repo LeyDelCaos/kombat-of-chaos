@@ -16,14 +16,14 @@
  */
 
 // Kombat of Chaos: the fighters in three dimensions, drawn like a comic. Bodies and clothes come
-// from assets/models/ (real anatomy, and cloth that fell on it), follow the same poses as the rest
+// from assets/fighters/ (real anatomy, and cloth that fell on it), follow the same poses as the rest
 // of the game and are inked on the graphics card: hard light, black shadows and thin lines.
 // Where WebGL 2 is missing, or while a model loads, rig.js draws them flat.
 (() => {
   'use strict';
   const K = window.Kombat;
   const D = Math.PI / 180, { sin, cos, max, min, sqrt, acos, atan2, hypot } = Math;
-  const U = 243;                                        // game units in a metre
+  const U = 230;                                        // game units in a metre
 
   // ── A little algebra: vectors, and 3 by 3 matrices by rows ──
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -61,14 +61,14 @@
   // A turn and a place for each bone, around the hips, from the game's angles; J: the model's joints.
   // bend: how much of the cloth's other two shapes each bone takes, [bent, raised]
   const BONES = ['pelvis', 'spine', 'chest', 'neck', ...['R', 'L'].flatMap(s => ['clav', 'arm1', 'arm2', 'fore1', 'fore2', 'hand', 'thigh1', 'thigh2', 'shin', 'foot'].map(b => b + s))];
-  function pose(p, J) {
+  function pose(p, J, mood = 0) {
     const T = {}, bend = {}, up = max(p.tw, 0), dn = min(p.tw, 0), yc = 50 - 56 * up - 16 * dn, yp = 34 - 20 * up - 6 * dn;
     const Rp = mul(roll(-p.lean), yaw(yp)), Rc = mul(roll(-p.lean - p.chest), yaw(yc)), Rs = mul(roll(-p.lean - p.chest * .4), yaw((yc + yp) / 2));
     const set = (b, R, o, at) => { T[b] = { R, o, at }; };
     set('pelvis', Rp, J.hip, [0, 0, 0]);
     const sp = on(Rp, sub(J.spine, J.hip)); set('spine', Rs, J.spine, sp);
     const ch = add(sp, on(Rs, sub(J.chest, J.spine))); set('chest', Rc, J.chest, ch);
-    const nk = add(ch, on(Rc, sub(J.neck, J.chest))); set('neck', mul(roll(-(p.lean + p.chest) * .55 - p.head), yaw(yc * .75 + 8)), J.neck, nk);
+    const nk = add(ch, on(Rc, sub(J.neck, J.chest))); set('neck', mul(roll(-(p.lean + p.chest) * .55 - p.head), yaw(yc * .36 + 42)), J.neck, nk);
     let raised = 0, kicked = 0;
     for (const [s, a, b, za, zb] of [['R', p.na, p.nb, .34, .12 - .42 * ease((p.nb - 62) / 50)], ['L', p.fa, p.fb, -.1, .1]]) {
       const ua = aim(a, za), fo = aim(b, zb), up0 = sub(J['elbow' + s], J['arm' + s]), fo0 = sub(J['wrist' + s], J['elbow' + s]);
@@ -94,12 +94,13 @@
       for (const n of ['thigh1', 'thigh2', 'shin', 'foot']) bend[n + s] = [be, hi];
     }
     bend.chest = [.6 * (1 - raised), raised * .8];
-    bend.spine = [.6 * (1 - raised), raised * .5]; bend.neck = bend.chest; bend.pelvis = [.6 * (1 - kicked), kicked * .6];
+    bend.spine = [.6 * (1 - raised), raised * .5]; bend.neck = [+(mood === 1), +(mood === 2)]; bend.pelvis = [.6 * (1 - kicked), kicked * .6];
     return { T, bend };
   }
 
   // ── The models ────────────────────────────────────────
   const B = K.body = { U, pose, can: () => start() };
+  const EVEN = { 0: 1, 1: 7, 2: 8, 3: 2, 5: 6, 7: 5, 12: 9, 13: 3 };   // passes, by material
   const models = {};
   async function unpack(url) {
     const r = await fetch(url); if (!r.ok) throw new Error(url);
@@ -142,24 +143,42 @@
         if (o !== c) { nor[o] += x; nor[o + 1] += y; nor[o + 2] += z; tie(c, o); }
         tie(a, b); tie(b, c); tie(o, a);
       }
-      const deep = new Float32Array(n), soft = new Float32Array(n);
+      const deep = new Float32Array(n), soft = new Float32Array(n), one = k => {
+        const l = hypot(nor[k], nor[k + 1], nor[k + 2]) || 1; nor[k] /= l; nor[k + 1] /= l; nor[k + 2] /= l;
+      };
       for (let i = 0; i < n; i++) {
-        const k = i * 3, l = hypot(nor[k], nor[k + 1], nor[k + 2]) || 1, x = nor[k] / l, y = nor[k + 1] / l, z = nor[k + 2] / l, w = cnt[i] || 1;
-        deep[i] = ((sum[k] / w - v[k]) * x + (sum[k + 1] / w - v[k + 1]) * y + (sum[k + 2] / w - v[k + 2]) * z) * 26000;
-        pack[i * 4] = x * 127; pack[i * 4 + 1] = y * 127; pack[i * 4 + 2] = z * 127;
+        const k = i * 3, w = cnt[i] || 1; one(k);
+        deep[i] = ((sum[k] / w - v[k]) * nor[k] + (sum[k + 1] / w - v[k + 1]) * nor[k + 1] + (sum[k + 2] / w - v[k + 2]) * nor[k + 2]) * 26000;
       }
       for (let i = 0; i < quads.length; i += 4) {
         const a = quads[i], b = quads[i + 1], c = quads[i + 2], o = quads[i + 3], m = (deep[a] + deep[b] + deep[c] + deep[o]) / 4;
         soft[a] += m; soft[b] += m; soft[c] += m; soft[o] += m;
       }
-      for (let i = 0; i < n; i++) pack[i * 4 + 3] = max(-127, min(127, soft[i] / (cnt[i] / 2 || 1) * 1.5));
+      // The shade has to fall in clean shapes, as if drawn: cloth is evened out a little, and faces a lot
+      for (let pass = 0; pass < 9; pass++) {
+        sum.fill(0);
+        for (let i = 0; i < quads.length; i += 4) {
+          if (pass >= (EVEN[M.mat[quads[i]]] || 0)) continue;
+          for (let j = 0; j < 3; j++) {
+            let m = 0; for (let q = 0; q < 4; q++) m += nor[quads[i + q] * 3 + j]; for (let q = 0; q < 4; q++) sum[quads[i + q] * 3 + j] += m;
+          }
+        }
+        for (let i = 0; i < n; i++)
+          if (pass < (EVEN[M.mat[i]] || 0)) { const k = i * 3; nor[k] = sum[k]; nor[k + 1] = sum[k + 1]; nor[k + 2] = sum[k + 2]; one(k); }
+      }
+      for (let i = 0; i < n; i++) {
+        const k = i * 3;
+        pack[i * 4] = nor[k] * 127;
+        pack[i * 4 + 1] = nor[k + 1] * 127;
+        pack[i * 4 + 2] = nor[k + 2] * 127; pack[i * 4 + 3] = max(-127, min(127, soft[i] / (cnt[i] / 2 || 1) * 1.5));
+      }
       return { v, pack };
     });
     return M;
   }
   B.load = id => models[id] ||= (() => {
     const m = { ready: false }; if (!start()) return m;
-    m.wait = unpack(K.url('models/' + id + '.bin')).then(M => { upload(M); Object.assign(m, M, { ready: true }); }).catch(e => {
+    m.wait = unpack(K.url('fighters/' + id + '.bin')).then(M => { upload(M); Object.assign(m, M, { ready: true }); }).catch(e => {
       m.failed = String(e);
     });
     return m;
@@ -168,7 +187,7 @@
 
   // ── The graphics card ─────────────────────────────────
   let gl = null, solid, comic, frameBuffer, targets, side = 0, dead = false;
-  const TILES = 3;                                      // the whole body, then what goes again over the head and over what they hold
+  const TILES = 2;                                      // the whole body, then the arms again, over what they hold
   const VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 p0; layout(location=1) in vec3 p1; layout(location=2) in vec3 p2;
@@ -183,20 +202,29 @@ void main() {
   for (int i = 0; i < 4; i++) { int j = b[i] * 3; float w = weights[i]; A += uBone[j] * w; B += uBone[j + 1] * w; C += uBone[j + 2] * w; }
   vec4 q = vec4(p, 1.); vec3 w = vec3(dot(A, q), dot(B, q), dot(C, q));
   vN = vec3(dot(A.xyz, n.xyz), dot(B.xyz, n.xyz), dot(C.xyz, n.xyz)); vRest = p0; vRestN = n0.xyz; vDeep = n.w; vMat = mat; vZ = w.z;
-  gl_Position = vec4(w.xy * uView.xy + uView.zw, -w.z * .8, 1.);
+  gl_Position = vec4(w.xy * uView.xy + uView.zw, -(w.z - (mat < .5 ? .014 : 0.)) * .8, 1.);   // bare arms a little behind their sleeves
 }`;
   const SOLID = `#version 300 es
 precision highp float;
 in vec3 vN; in vec3 vRest; in vec3 vRestN; in float vDeep; flat in float vMat; in float vZ;
-uniform vec3 uColor[12]; uniform float uPart; uniform sampler2D uPrint; uniform vec4 uPrintBox; 
+uniform vec3 uColor[24]; uniform float uPart, uMood, uCamo; uniform sampler2D uPrint, uFace; uniform vec4 uPrintBox, uFaceBox, uCapBox;
 layout(location=0) out vec4 oN; layout(location=1) out vec4 oC;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+bool inside(vec2 u) { return u.x > .012 && u.x < .988 && u.y > .01 && u.y < .99; }
+vec3 over(vec3 c, vec4 t) { return mix(c, t.rgb / max(t.a, .001), t.a); }
 void main() {
-  vec3 n = normalize(vN); int m = int(vMat + .5); vec3 c = uColor[m];
-  if (!gl_FrontFacing) { n = normalize(vec3(0., -.8, .6)); c *= .3; }   // the inside of a sleeve or a hem float ink = 0.;
-  if (m == 1 || m == 5) {                               // what is printed, sewn or zipped in front: the coat's half, and the shirt's
-    vec2 uv = (vRest.xy - uPrintBox.xy) / uPrintBox.zw; uv.y = 1. - uv.y;
-    if (vRestN.z > .05 && uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.) { vec4 t = texture(uPrint, vec2((uv.x + (m == 5 ? 1. : 0.)) * .5, uv.y)); c = mix(c, t.rgb / max(t.a, .001), t.a); }
+  vec3 n = normalize(vN); int m = int(vMat + .5); vec3 c = uColor[m]; float front = vRestN.z; vec2 gx = dFdx(vRest.xy) * vec2(1., -1.), gy = dFdy(vRest.xy) * vec2(1., -1.);
+  if (!gl_FrontFacing) { n = normalize(vec3(0., -.8, .6)); c *= .42; front = -1.; }   // the inside of a sleeve, a hem or a hood
+  if (m == 1 || m == 5 || m == 14) {                    // what is printed, sewn or zipped in front: the coat's page, the shirt's and the cap's
+    vec4 b = m == 14 ? uCapBox : uPrintBox; vec2 uv = (vRest.xy - b.xy) / b.zw; uv.y = 1. - uv.y;
+    if (front > .05 && inside(uv)) c = over(c, textureGrad(uPrint, vec2((uv.x + (m == 5 ? 1. : m == 14 ? 2. : 0.)) / 3., uv.y), gx / b.zw / vec2(3., 1.), gy / b.zw / vec2(3., 1.)));
   }
+  if (m == 12) {                                        // the face, with the mood it is in
+    vec2 uv = (vRest.xy - uFaceBox.xy) / uFaceBox.zw; uv.y = 1. - uv.y;
+    if (vRest.z > .02 && inside(uv)) c = over(c, textureGrad(uFace, vec2((uv.x + uMood) / 3., uv.y), gx / uFaceBox.zw / vec2(3., 1.), gy / uFaceBox.zw / vec2(3., 1.)));
+  }
+  if (uCamo > .5 && (m == 14 || m == 15)) { vec2 q = vec2(vRest.x + vRest.z * .4, vRest.y + vRest.z * .9) * vec2(34., 46.); float a = noise(q), b = noise(q * 1.2 + 9.); c *= a > .60 ? vec3(.42, .44, .36) : b > .56 ? vec3(.68, .70, .58) : vec3(1.); }
   if (m == 8) {                                         // the creature's hide, from the band's cover, and the lava behind its ribs
     vec3 w = pow(abs(normalize(vRestN)), vec3(3.)); w /= w.x + w.y + w.z; vec3 q = vRest * 1.9;
     float t = dot(vec3(texture(uPrint, q.zy).g, texture(uPrint, q.xz).g, texture(uPrint, q.xy).g), w);
@@ -204,7 +232,7 @@ void main() {
     vec2 b = vec2(abs(vRest.x), vRest.y - .43); float rib = 1.;
     for (int i = 0; i < 4; i++) { float y = -float(i) * .062, x = b.x; rib = min(rib, abs(b.y - y - .02 + x * .55 - x * x * 1.6) + max(0., x - .115 + float(i) * .012) * .5); }
     rib = min(rib, b.x + max(0., b.y - .03) + max(0., -.27 - b.y)); float hot = rib + (t - .5) * .016;
-    if (vRestN.z > .1 && hot < .0085) { m = 11; c = mix(uColor[11], vec3(1., .86, .5), smoothstep(.006, .001, hot)); }
+    if (front > .1 && hot < .0085) { m = 11; c = mix(uColor[11], vec3(1., .86, .5), smoothstep(.006, .001, hot)); }
   }
   oN = vec4(n * .5 + .5, (float(m) * 4. + uPart + 1.) / 255.);
   oC = vec4(c, clamp(vDeep * .5 + .5, 0., 1.));
@@ -215,52 +243,49 @@ in vec2 p; out vec2 vUv; void main() { vUv = p * .5 + .5; gl_Position = vec4(p, 
 precision highp float;
 in vec2 vUv; out vec4 o;
 uniform highp sampler2D uN, uC, uZ; uniform vec2 uSize; uniform float uUnit, uTile, uHold; uniform vec3 uKey, uRim;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+const vec3 INK = vec3(.035, .022, .04);
 float depth(vec2 u) { return texture(uZ, u).r * ${(U / .4).toFixed(1)}; }   // in game units, away from the viewer
 void main() {
   vec2 px = 1. / uSize; vec4 a = texture(uN, vUv); float id = floor(a.a * 255. + .5), u = uUnit;
-  // The outline: around them, thicker away from the light
+  // Around them: the ink, thicker away from the light, and a thin line of the stage's light outside it
   if (id < .5) {
     if (uTile > .5) discard;
-    float line = 0.;
-    for (int i = 0; i < 12; i++) { float t = float(i) * .5236; vec2 d = vec2(cos(t), sin(t)); float r = (1.25 + .75 * max(0., dot(d, uKey.xy))) * u; line = max(line, step(.002, texture(uN, vUv + d * px * r).a)); }
-    if (line < .5) discard;
-    o = vec4(.02, .016, .03, 1.); return;
+    float line = 0., glow = 0.;
+    for (int i = 0; i < 14; i++) {
+      float t = float(i) * .4488; vec2 d = vec2(cos(t), sin(t)); float w = 1.5 + .8 * max(0., -dot(d, uKey.xy) * -1.);
+      line = max(line, step(.002, texture(uN, vUv + d * px * w * u).a)); glow = max(glow, step(.002, texture(uN, vUv + d * px * (w + 1.2) * u).a));
+    }
+    if (glow < .5) discard;
+    o = line > .5 ? vec4(INK, 1.) : vec4(uRim, 1.) * .8; return;
   }
   float part = mod(id - 1., 4.), m = floor((id - 1.) / 4.);
-  if (uTile > 1.5 && !(part > .5 && part < 1.5) && !(uHold > .5 && part > 2.5)) discard;
-  if (uTile > .5 && uTile < 1.5 && !(part > 1.5 && part < 2.5)) discard;
-  if (m > 10.5) { o = vec4(texture(uC, vUv).rgb, 1.); return; }   // light of its own
-  vec3 n = normalize(a.xyz * 2. - 1.); vec4 col = texture(uC, vUv); vec3 base = col.rgb; float z = depth(vUv), deep = col.a * 2. - 1.;
-  // Lines inside: where something passes in front, where the material changes, and along sharp folds
-  float ink = 0.;
+  if (uTile > .5 && !(part > .5 && part < 1.5) && !(uHold > .5 && part > 2.5)) discard;
+  if (m > 10.5 && m < 11.5) { o = vec4(texture(uC, vUv).rgb, 1.); return; }   // light of its own
+  vec3 n = normalize(a.xyz * 2. - 1.); vec4 col = texture(uC, vUv); vec3 base = col.rgb; float z = depth(vUv), deep = col.a * 2. - 1.; bool head = m > 11.5, skin = m < .5 || (m > 11.5 && m < 12.5);
+  // Lines inside: where something passes in front of something else, finer on the head. Each direction is weighed
+  // against the opposite one, so a slope alone draws nothing
+  float ink = 0., far[8], other[8];
   for (int i = 0; i < 8; i++) {
-    float t = float(i) * .7854; vec2 d = vec2(cos(t), sin(t)) * px * u; vec4 b = texture(uN, vUv + d * 1.1); float bi = floor(b.a * 255. + .5);
-    if (bi < .5) continue;
-    float dz = z - depth(vUv + d * 1.1); ink = max(ink, smoothstep(3.2, 5.5, dz));
-    if (floor((bi - 1.) / 4.) != m) ink = max(ink, .85 * step(-.6, dz));
+    float t = float(i) * .7854; vec2 q = vUv + vec2(cos(t), sin(t)) * px * u * (head ? 1. : 1.2); float bi = floor(texture(uN, q).a * 255. + .5);
+    far[i] = bi < .5 ? z : depth(q); other[i] = bi < .5 ? m : floor((bi - 1.) / 4.);
   }
-  // Shade: what the light sees, what is tucked away, and what the arms cover
+  for (int i = 0; i < 8; i++) {
+    float dz = z - far[i], jump = dz - max(0., far[(i + 4) % 8] - z); ink = max(ink, head && other[i] > 11.5 ? smoothstep(1.3, 2.4, jump) : smoothstep(2.4, 4., jump));
+    if (other[i] != m) ink = max(ink, step(-.4, dz));
+  }
+  // Shade: what the light sees, what is tucked away, and what an arm or a visor covers
   float hide = 0., cover = 0.;
-  for (int i = 0; i < 10; i++) { float t = float(i) * 2.4, r = (3. + float(i) * 1.7) * u; vec2 q = vUv + vec2(cos(t), sin(t)) * px * r; float dz = z - depth(q); hide += texture(uN, q).a > .002 ? smoothstep(2., 9., dz) * (1. - smoothstep(26., 60., dz)) : 0.; }
+  for (int i = 0; i < 10; i++) { float t = float(i) * 2.4, r = (3. + float(i) * 1.7) * u; vec2 q = vUv + vec2(cos(t), sin(t)) * px * r; float dz = z - depth(q); hide += texture(uN, q).a > .002 ? smoothstep(3., 10., dz) * (1. - smoothstep(26., 60., dz)) : 0.; }
   hide /= 10.;
-  for (int i = 1; i <= 9; i++) { float s = float(i) * 4.2; vec2 q = vUv + uKey.xy * px * s * u; float dz = z - uKey.z * s - depth(q); if (texture(uN, q).a > .002 && dz > 3. && dz < 46.) cover = 1.; }
-  vec2 g = gl_FragCoord.xy / u; float grain = noise(g * vec2(.5, .16) + z * .05) * .6 + noise(g * 1.1) * .4 - .5;
-  float lit = dot(n, uKey) + deep * .42 - hide * .9 + grain * .15; lit = mix(lit, min(lit, -.02 + grain * .1), cover);
-  float w = fwidth(lit) + .015, day = smoothstep(.40 - w, .40 + w, lit), dim = smoothstep(-.02 - w, -.02 + w, lit);
-  bool skin = m < .5; float lum = dot(base, vec3(.3, .59, .11));
-  vec3 hot = skin ? base * vec3(1.08, 1.09, 1.08) + .05 : base * 1.18 + .05, mid = skin ? base * vec3(.80, .60, .56) : base * vec3(.62, .62, .74), low = skin ? base * vec3(.40, .24, .26) : base * vec3(.16, .16, .24) + .008;
-  // Small dots, as printed, where the light starts to fall
-  vec2 dv = mat2(.707, -.707, .707, .707) * g / 3.1; float dots = length(fract(dv) - .5), fall = smoothstep(.40, .60, lit);
-  vec3 c = mix(low, mix(mid, hot, day), dim); if (!skin) c = mix(c, mix(mid, hot, .45), day * (1. - fall) * smoothstep(.36, .30, dots));
-  // Folds drawn with the pen, and a hard shine on the edges that face the light
-  float crease = smoothstep(-.22, -.5, deep + grain * .2); c = mix(c, low, crease * .85 * step(.5, m));
-  vec3 h = normalize(uKey + vec3(0., 0., 1.)); float shine = pow(max(dot(n, h), 0.), 26.) + deep * .25 + grain * .12;
-  if (m > .5 && m < 1.5) c = mix(c, hot * 1.4 + .08, smoothstep(.74, .82, shine) * day * .75);
-  float edge = 1. - max(n.z, 0.);                       // the stage's light, only along the edge of the body
-  if (texture(uN, vUv + normalize(n.xy + .0001) * px * 6. * u).a < .002) c += uRim * smoothstep(.45, .65, edge + grain * .15) * step(0., n.y - n.x) * .5;
-  o = vec4(mix(c, vec3(.02, .016, .03), ink), 1.);
+  for (int i = 1; i <= 16; i++) { float s = float(i) * 2.1; vec2 q = vUv + uKey.xy * px * s * u; float dz = z - uKey.z * s - depth(q); cover += texture(uN, q).a > .002 && (m < 11.5 || m > 12.5 || i < 7) ? smoothstep(2.5, 4.5, dz) * (1. - smoothstep(40., 50., dz)) : 0.; }
+  float lit = dot(n, uKey) - hide * .55 + deep * .12; lit = min(lit, mix(1., .1, smoothstep(.2, .9, cover))); if (m == 4. || m == 18.) lit = max(lit, .32);
+  float w = fwidth(dot(n, uKey)) * .8 + .02, day = smoothstep(.27 - w, .27 + w, lit), dim = smoothstep(-.20 - w, -.20 + w, lit);
+  vec3 hot = base * mix(.94, 1.10, clamp(lit * .8 + .2, 0., 1.)), mid = base * (skin ? vec3(.86, .69, .66) : vec3(.60, .58, .70)), low = base * (skin ? vec3(.66, .46, .48) : vec3(.36, .34, .46));
+  vec3 c = mix(low, mix(mid, hot, day), dim);
+  if (m > .5 && m < 6.5) { c = mix(c, min(c, mid), smoothstep(-.30, -.38, deep)); c = mix(c, low, smoothstep(-.44, -.56, deep) * .85); }   // folds, as strokes
+  float shine = pow(max(dot(n, normalize(uKey + vec3(0., 0., 1.))), 0.), m > 13.5 || m == 3. ? 22. : 60.);
+  if (!skin && m != 5. && m != 2.) c = mix(c, base * 1.25 + .07 * (1. - base), smoothstep(.70, .74, shine) * day * (m < 1.5 ? .28 : .5));
+  o = vec4(mix(c, INK, ink), 1.);
 }`;
   function program(v, f) {
     const p = gl.createProgram();
@@ -327,8 +352,9 @@ void main() {
   const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
   // Draws a posed fighter. px: the side of the square · view: [units to clip x, y, offset x, y] · hands: which shape each takes.
   // part: the corner and sides of what the pose fills, so nothing else is worked out.
-  // Returns the canvas with three squares: all of it, the collar's front, and the arms that go over what they hold
-  B.draw = (M, solved, { px, view, colors, print, hands, hold, rim, rot = 0, unit: u, tiled, part }) => {
+  // face: the drawn face, and mood, which of its three. Returns the canvas with two squares: all of it, and the arms
+  // that go over what they hold
+  B.draw = (M, solved, { px, view, colors, print, hands, hold, rim, rot = 0, unit: u, tiled, part, face, mood = 0, camo }) => {
     room(px);
     const { T, bend } = solved, m = new Float32Array(288), k = new Float32Array(48), R0 = roll(-rot);
     BONES.forEach((b, i) => {
@@ -347,7 +373,11 @@ void main() {
     gl.uniform2fv(solid.u.uBend, k); gl.uniform4fv(solid.u.uView, view); gl.uniform3fv(solid.u.uColor, colors.flatMap(rgb));
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, print.tex ||= picture(print.cv, tiled));
-    gl.uniform1i(solid.u.uPrint, 0); gl.uniform4fv(solid.u.uPrintBox, print.box);
+    gl.uniform1i(solid.u.uPrint, 0); gl.uniform4fv(solid.u.uPrintBox, print.box); gl.uniform4fv(solid.u.uCapBox, print.cap || [0, 0, 1, 1]);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, face ? face.tex ||= picture(face.cv) : print.tex);
+    gl.uniform1i(solid.u.uFace, 1); gl.uniform4fv(solid.u.uFaceBox, face?.box || [0, 0, 1, 1]);
+    gl.uniform1f(solid.u.uMood, mood); gl.uniform1f(solid.u.uCamo, camo ? 1 : 0);
     gl.bindVertexArray(M.vao); let at = 0;
     for (const [part, hand, n] of M.groups) {
       if (!hand || hand === hands[part === 1 ? 0 : 1]) {

@@ -30,7 +30,8 @@
 
   // ── The skeleton ──────────────────────────────────────
   // Joints from a pose, in the fighter's own space: feet at 0,0, y down, facing right
-  R.solve = (p, def) => {
+  R.solve = (p, def, f) => {
+    if (f) p = { ...p, mood: mood(f) };
     const M = def && K.body?.model(def.id); if (M) return whole(p, M);
     const leg = (a, b) => { const k = along([0, 0], a, BONE.thigh); return [k, along(k, b, BONE.shin)]; };
     const F = leg(p.ft, p.fs), N = leg(p.nt, p.ns);
@@ -49,7 +50,7 @@
   };
   // The same, from the model in three dimensions: its joints as they are seen, for all that is drawn flat around it
   function whole(p, M) {
-    const U = K.body.U, b = K.body.pose(p, M.joints), T = b.T, low = s => {
+    const U = K.body.U, b = K.body.pose(p, M.joints, p.mood), T = b.T, low = s => {
       const t = T['foot' + s], d = M.joints['toe' + s].map((v, i) => v - t.o[i]), sole = M.floor - M.joints['ankle' + s][1];
       return Math.min(...[[-.045, sole], [d[2] + .075, sole]].map(([z, y]) => t.at[1] + t.R[4] * y + t.R[5] * z));
     };
@@ -450,10 +451,10 @@
   // ── The fighter in three dimensions ───────────────────
   // What is printed, zipped or sewn on their chest, painted once and laid over the model from the front: the
   // coat's half of the picture, then the shirt's. Its box: x, y, width and height in metres, from the hips
-  const BOX = [-.26, -.16, .52, .78], prints = {};
-  function printed(def) {
+  const BOX = [-.26, -.16, .52, .78], CAP = [-.13, .26, .39], prints = {};
+  function printed(def, M) {
     if (prints[def.id]) return prints[def.id];
-    const L = def.look, cv = K.canvas(1280, 960), g = cv.getContext('2d'), k = 640 / BOX[2], ink = '#0a0910';
+    const L = def.look, cv = K.canvas(1920, 960), g = cv.getContext('2d'), k = 640 / BOX[2], ink = '#0a0910';
     if (def.boss) {
       const im = K.img('fighters/skin-caos');
       if (!K.ready(im)) return { cv: K.canvas(1, 1), box: BOX };
@@ -483,37 +484,44 @@
       }
       if (L.top === 'hoodie') {
         line(ink, .0045, [0, .62], [0, .55]);
+        for (const s of [-1, 1]) line(ink, .0055, [s * .118, -.06], [s * .108, .03], [s * .062, .105]);   // the pocket
+        line(ink, .0055, [-.062, .105], [.062, .105]);
         line(L.printc, .008, [-.052, .47], [-.02, .40], [0, .345]);
         line(L.printc, .008, [.052, .47], [.02, .40], [0, .345]);
         line(L.printc, .007, [0, .345], [-.004, .27]); line(L.printc, .006, [-.03, .335], [0, .30], [.03, .335]);
       }
-      if (L.top === 'tee') {
-        line(ink, .006, [-.075, .60], [.01, .30]); line(ink, .006, [.075, .60], [.01, .30]);
-        g.save();
-        g.scale(1, -1);
-        g.shadowColor = L.printc;
-        g.shadowBlur = 22; g.fillStyle = L.printc; g.font = 'italic 800 .15px "Barlow Condensed", sans-serif'; g.textAlign = 'center';
-        g.font = 'italic 800 100px "Barlow Condensed", sans-serif';
-        g.scale(.0015, .0015); g.fillText('21', 0, -250); g.fillRect(-52, -228, 104, 9); g.restore();
-        g.fillStyle = ink;
-        g.fillRect(-.024, .205, .068, .1);
-        g.fillStyle = '#dfe9e4'; g.fillRect(-.019, .21, .058, .09); g.fillStyle = L.trim; g.fillRect(-.013, .272, .046, .02);
+      if (L.top === 'tee') {                            // the band's logo
+        const im = K.img('logo'), w = .29, h = w * im.height / im.width;
+        if (K.ready(im)) { g.save(); g.globalAlpha = .9; g.translate(-w / 2, .47); g.scale(1, -1); g.drawImage(im, 0, 0, w, h); g.restore(); }
       }
     });
     page(1, () => {
       if (def.id === 'christian') picture(-.075, .42, .15, .17, .9);
       if (def.id === 'nikolas') picture(-.085, .50, .17, .43);
     });
-    return prints[def.id] = { cv, box: BOX };
+    const cap = [CAP[0], (M?.face?.eye[1] || 0) + .06, CAP[1], CAP[2]];
+    if (L.capText) {                                      // sewn on the front of the cap
+      g.fillStyle = '#ececef'; g.font = '400 250px "New Rocker", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.save(); g.translate(1600, 960 * (1 - .078 / CAP[2])); g.scale(.82, .95); g.fillText(L.capText, 0, 0); g.restore();
+    }
+    return prints[def.id] = { cv, box: BOX, cap };
   }
-  const tint = L => [L.skin, L.topc, L.pants, L.shoes, L.sole, L.inner || L.topc, mix(L.topc, '#040308', .3), mix(L.top === 'vest' ? L.vest : L.topc, '#ffffff', .03), L.topc, '#cfc6ae', '#15181a', L.trim || '#ffffff'];
+  // The colours of the model's materials, in its order
+  const tint = L => {
+    const vest = L.top === 'vest', coat = vest ? L.vest : L.topc, dark = mix(coat, '#0a0810', .45);
+    return [L.skin, coat, L.pants, L.shoes, L.sole, vest ? L.topc : L.inner || L.topc, dark, mix(coat, '#ffffff', .05), L.topc, '#cfc6ae', '#15181a', L.trim || '#ffffff',
+      L.skin, L.hair || '#1c1413', L.cap || '#1d1e25', L.visor || L.cap || '#1d1e25', '#121116', L.rubber || '#1a1718', L.lace || '#d9d4ca', mix(coat, '#0a0810', .08), '#0b080c', L.band || '#a9abb3', '#efe8da', '#4a0d12'];
+  };
+  // The mood of a face: calm, shouting as it hits, or in pain
+  const HURT = ['hurt', 'gut', 'air', 'down', 'dizzy', 'limp', 'splat', 'knees'], CALM = ['idle', 'walk', 'back', 'crouch', 'block', 'cblock', 'jump', 'rise', 'intro', 'run', 'win', 'aim'];
+  const mood = f => { const a = (f.anim || 'idle').replace(/\d+$/, ''); return f.mood ?? (HURT.includes(a) ? 2 : CALM.includes(a) ? 0 : 1); };
   function body3(g, f, M, light, scale, box) {
-    const L = f.def.look, J = f.J, p = J.p, anim = f.anim || 'idle', z = f.def.size || 1, H = L.solid || L.head, vest = L.top === 'vest';
+    const L = f.def.look, J = f.J, p = J.p, anim = f.anim || 'idle', z = f.def.size || 1, H = L.solid || L.head;
     const strum = L.tool === 'guitar' && STRUM.includes(anim), back = L.tool === 'guitar' && !strum && !f.noTool, more = K.options.effects ? 1.5 : 1.15;
-    const px = Math.min(1500, Math.round(SIZE * scale * more)), k = 2 * K.body.U * z / SIZE, h = -J.hip[1], colors = tint(L);
-    if (vest) { colors[5] = L.topc; colors[1] = L.vest; }
+    const px = Math.min(1500, Math.round(SIZE * scale * more)), k = 2 * K.body.U * z / SIZE, h = -J.hip[1];
     const m = px / g.canvas.width, part = [Math.floor(box[0] * m), Math.floor(box[1] * m), Math.ceil(box[2] * m), Math.ceil(box[3] * m)], [bx, by, bw, bh] = part;
-    const cv = K.body.draw(M, J.solid, { px, part, view: [k, k, 2 * (OX + p.x * z) / SIZE - 1, 1 - 2 * (OY - h * z) / SIZE], colors, print: printed(f.def), tiled: !!f.def.boss, hold: strum, rim: light.rim, rot: p.rot, unit: px / SIZE,
+    const cv = K.body.draw(M, J.solid, { px, part, view: [k, k, 2 * (OX + p.x * z) / SIZE - 1, 1 - 2 * (OY - h * z) / SIZE], colors: tint(L), print: printed(f.def, M),
+      face: M.face && K.face(f.def.id, M.face, L.skin), mood: p.mood || 0, camo: L.camo, tiled: !!f.def.boss, hold: strum, rim: light.rim, rot: p.rot, unit: px / SIZE,
       hands: f.open ? ['open', 'open'] : strum ? ['fist', 'open'] : ['fist', 'fist'] });
     const tile = i => {
       g.save();
@@ -524,38 +532,47 @@
       g.save(); g.translate(J.hip[0], J.hip[1]); g.rotate(I.rad(p.rot)); g.translate(-J.hip[0], -J.hip[1]); draw(); g.restore();
     };
     const [, fe, fw] = J.farArm, [, ne, nw] = J.nearArm, fa = angle(fe, fw), na = angle(ne, nw);
-    I.pen = .55;
-    chains(g, f, true);
+    const cords = ['misael', 'eduardo', 'caos'].includes(f.def.id);   // the rest wear their hair in the model
+    I.pen = .55; if (cords) chains(g, f, true);
     turned(() => {
-      if (back) onChest(g, J, () => { g.translate(-22, 78); g.rotate(-.62); g.scale(1.12, 1.12); guitar(g, L); });
+      if (back) onChest(g, J, () => { g.translate(-22, 78); g.rotate(-.62); g.scale(1.06, 1.06); guitar(g, L); });
       if (L.tool === 'sticks') stick(g, along(fw, fa, 20), fa + 78);
     });
     tile(0);
     turned(() => {
       if (back)
         onChest(g, J, () => {
-          I.lines(g, null, [[-22, 0, 12, 44, 30, 104]], I.LINE, 9); I.lines(g, null, [[-22, 0, 12, 44, 30, 104]], '#4a3a30', 6.4);
+g.globalCompositeOperation = 'source-atop';
+for (const [c, w] of [[I.LINE, 9.5], ['#5a4433', 6.6]]) I.lines(g, null, [[-24, -4, 14, 44, 46, 132]], c, w);
+g.globalCompositeOperation = 'source-over';
         });
+      if (!f.def.boss) return;                          // El Caos wears the face of the cover
       const im = K.img('fighters/head-' + f.def.id);
-      I.at(g, J.skull, J.headAng - H.tilt, () => {
-        if (f.def.secret) { g.scale(H.s, H.s); g.translate(0, H.y); crewHead(g, L, f.clock); return; }
-        if (!K.ready(im)) return;
-        g.scale(H.s, H.s); g.drawImage(im, -H.x, -H.y); if (f.def.boss) embers(g, H);
-      });
+      if (K.ready(im)) I.at(g, J.skull, J.headAng - H.tilt, () => { g.scale(H.s, H.s); g.drawImage(im, -H.x, -H.y); embers(g, H); });
     });
-    tile(1); chains(g, f, false);
+    if (cords) chains(g, f, false);
     turned(() => {
       if (strum) {
         const swing = anim.startsWith('swing'), n = along(nw, na, 18), h2 = along(fw, fa, 16), o = swing ? mid(n, h2, .5) : along(mid(J.hip, J.waist, .9), J.chestAng + 90, 16), a = Math.atan2(h2[0] - o[0], h2[1] - o[1]) * 180 / Math.PI;
-        I.at(g, o, (swing ? p.nb : a) + 180, () => { if (swing) { g.translate(0, -112); g.rotate(Math.PI); } g.scale(1.12, 1.12); guitar(g, L); });
+        I.at(g, o, (swing ? p.nb : a) + 180, () => { if (swing) { g.translate(0, -112); g.rotate(Math.PI); } g.scale(1.06, 1.06); guitar(g, L); });
       }
       const at = along(nw, na, 20);
       if (L.tool === 'mic') mic(g, at, na + 74);
       if (L.tool === 'light') lamp(g, at, na + 8);
       if (L.tool === 'sticks') stick(g, at, na + 78);
     });
-    tile(2); I.pen = 1;
+    tile(1); I.pen = 1;
   }
+  // Head and shoulders, close up, for the bars, the choosing and the cut-ins. EYES: how far down they are
+  const PORTRAIT = 640, SPAN = 158; R.EYES = .43;
+  const portraits = {};
+  R.portrait = (def, face = 0) => portraits[def.id + face] ||= (() => {
+    const M = !def.boss && K.body.model(def.id); if (!M) return null;
+    const p = { ...K.motion.at('idle', 0), tw: 0, mood: face }, J = R.solve(p, def), t = J.solid.T.neck, e = M.face.eye, [x, y, z] = [0 - t.o[0], e[1] - t.o[1], .15 - t.o[2]], k = 2 * K.body.U / SPAN;
+    const at = i => t.at[i] + t.R[i * 3] * x + t.R[i * 3 + 1] * y + t.R[i * 3 + 2] * z, cx = at(0) - 6 / K.body.U, cy = at(1), L = def.look;
+    const cv = K.body.draw(M, J.solid, { px: PORTRAIT, part: [0, 0, PORTRAIT, PORTRAIT], view: [k, k, -cx * k, 1 - 2 * R.EYES - cy * k], colors: tint(L), print: printed(def, M), face: K.face(def.id, M.face, L.skin), mood: face, camo: L.camo, rim: def.aura, unit: PORTRAIT / SPAN, hands: ['fist', 'fist'] });
+    const c = K.canvas(PORTRAIT, PORTRAIT); c.getContext('2d').drawImage(cv, 0, 0, PORTRAIT, PORTRAIT, 0, 0, PORTRAIT, PORTRAIT); return c;
+  })();
   const embers = (g, H) => {
     g.globalCompositeOperation = 'lighter';
     I.glow(g, 164 - H.x, 312 - H.y, 60, '#ff2a10', .8);
@@ -595,10 +612,12 @@
     g.setTransform(z, 0, 0, z, OX * scale, OY * scale);
     const M = f.J.solid && K.body.model(f.def.id);
     const part = extent(f.J, z, scale, px); if (M) body3(g, f, M, light, scale, part); else { chains(g, f, true); body(g, f); chains(g, f, false); }
-    band(f.cv, g, part, light.rim, (M ? 1.9 : 3.4) * scale, (M ? 1.4 : 2.4) * scale, .9);
-    if (K.options.effects) band(f.cv, g, part, '#dfe8ff', (M ? -1.6 : -2.4) * scale, (M ? 1.3 : 2) * scale, .28);
+    if (!M || f.def.boss) {
+      band(f.cv, g, part, light.rim, (M ? 1.9 : 3.4) * scale, (M ? 1.4 : 2.4) * scale, .9);
+      if (K.options.effects) band(f.cv, g, part, '#dfe8ff', -2.4 * scale, 2 * scale, .28);
+    }
     g.save(); g.setTransform(scale, 0, 0, scale, 0, 0); g.globalCompositeOperation = 'source-atop';
-    const d = g.createLinearGradient(0, OY - 260, 0, OY);
+    const d = g.createLinearGradient(0, OY - (M ? 90 : 260), 0, OY + (M ? 90 : 0));
     d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, light.shade); g.fillStyle = d; g.fillRect(0, 0, SIZE, SIZE);
     if (f.flash > 0) { g.fillStyle = K.alpha(f.flashColor || '#ffffff', Math.min(.85, f.flash)); g.fillRect(0, 0, SIZE, SIZE); }
     if (f.tint) { g.fillStyle = f.tint; g.fillRect(0, 0, SIZE, SIZE); }
@@ -612,6 +631,6 @@
   // A fighter outside a fight, for the screens: { def, anim, t }
   R.model = (def, anim = 'idle') => ({ def, anim, now: K.motion.fresh(), clock: 0, J: null });
   R.step = (m, speed = .3) => {
-    m.clock++; K.motion.follow(m.now, K.motion.at(m.anim, m.clock), speed); m.J = R.solve(m.now, m.def); R.swing(m, 0, 0); return m;
+    m.clock++; K.motion.follow(m.now, K.motion.at(m.anim, m.clock), speed); m.J = R.solve(m.now, m.def, m); R.swing(m, 0, 0); return m;
   };
 })();
