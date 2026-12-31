@@ -20,7 +20,7 @@ page:
   title: Kombat of Chaos
   # The installed app's description (manifest.webmanifest)
   app: 'O jogo de luta escondido de Ley del Caos.'
-  description: 'Um segredo.'
+  description: 'Aqui a única lei é o Caos. Escolha seu lutador. Que ninguém fique de pé.'
 
 # The pop-up on a phone held upright
 rotate:
