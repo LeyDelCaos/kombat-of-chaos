@@ -116,6 +116,9 @@ cd _art
 ART=path/to/illustrations CAP_FONT=path/to/UnifrakturCook-Bold.ttf python3 atlas.py misael
 ```
 
+The logo and the app's icons come from `_art/logo.py`, and its face from `boss.jpg`, enlarged by
+`_art/enlarge.py`; both say what they need at the top.
+
 The version is `VERSION` at the top of `assets/js/core.js`. `_config.yml` explains how to add
 another language.
 

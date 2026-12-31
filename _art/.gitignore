@@ -1,3 +1,6 @@
 __pycache__/
 *.jpg
 *.ttf
+*.png
+*.pth
+*.onnx
