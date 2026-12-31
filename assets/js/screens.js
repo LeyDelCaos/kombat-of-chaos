@@ -80,7 +80,7 @@
   S.loading = {
     enter() {
       const fonts = document.fonts ? ['400 40px "New Rocker"', 'italic 800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f).catch(() => {})) : [];
-      const pictures = ['kombat-logo', ...K.stageFiles(K.STAGES[0])];
+      const pictures = [...K.logo.files, ...K.stageFiles(K.STAGES[0])];
       const all = [...fonts, ...pictures.map(p => K.load([p])), ...[...K.BAND, K.SECRET, K.BOSS].map(f => K.puppet.load(f.id).wait)];
       toLoad = all.length;
       Promise.all(all.map(p => Promise.resolve(p).then(() => { loaded++; }))).then(() => {
@@ -94,20 +94,22 @@
     },
   };
   const logo = new Image(); logo.src = document.body.dataset.logo || '';
-  // The game's logo (assets/img/kombat-logo.webp): x, its middle; y, its top; w, its width. The creature's eyes burn with the drum
-  function wordmark(g, x, y, w) {
-    const im = K.img('kombat-logo'); if (!K.ready(im)) return;
-    const h = w * im.naturalHeight / im.naturalWidth, k = .35 + .65 * A.beat(); g.drawImage(im, x - w / 2, y, w, h);
-    I.lightOn(g);
-    I.glow(g, x - w * .205, y + h * .571, w * .05, '#ff2a10', k); I.glow(g, x - w * .1, y + h * .556, w * .045, '#ff2a10', k); I.lightOff(g);
-  }
+  const LOGO = 806;                                      // how wide the game's logo is on the title
+  let rush = 0;                                          // frames since start was pressed: the face is on its way (logo.js)
   S.title = {
+    enter() { rush = 0; },
     step() {
-      if (N.ok() || N.tap) { A.play('start'); A.music(A.MENU); G.go('menu'); }
+      const go = N.ok() || N.tap;
+      if (rush) {
+        rush++; if (K.logo.sounds[rush]) A.play(K.logo.sounds[rush]);
+        if (rush > K.logo.LAST || go && rush > 10) { A.music(A.MENU); G.go('menu'); }
+        return;
+      }
+      if (go && matchMedia('(prefers-reduced-motion: reduce)').matches) { A.play('start'); A.music(A.MENU); G.go('menu'); } else if (go) { rush = 1; A.play('start'); }
       if (N.escape) G.leave();
     },
     draw(g) {
-      scenery(g, K.STAGES[0], .34);
+      const near = K.logo.near(rush); g.save(); g.translate(W / 2, H / 2); g.scale(near, near); g.translate(-W / 2, -H / 2); scenery(g, K.STAGES[0], .34); g.restore();
       // Only the logos over the cover: the band's, small, presents; the game's takes the stage
       let v = g.createRadialGradient(W / 2, 330, 80, W / 2, 330, 620);
       v.addColorStop(0, 'rgba(120,24,8,.34)');
@@ -115,20 +117,21 @@
       v = g.createLinearGradient(0, 470, 0, H);
       v.addColorStop(0, 'rgba(5,2,6,0)'); v.addColorStop(1, 'rgba(5,2,6,.86)'); g.fillStyle = v; g.fillRect(0, 470, W, H);
       if (K.ready(logo)) {
-        const w = 210, h = w * logo.naturalHeight / logo.naturalWidth, a = K.out(G.t / 40);
+        const w = 178, h = w * logo.naturalHeight / logo.naturalWidth, a = K.out(G.t / 40) * (1 - K.clamp(rush / 14, 0, 1));
         g.save();
-        g.globalAlpha = .92 * a; g.shadowColor = '#000'; g.shadowBlur = 16; g.drawImage(logo, (W - w) / 2, 26 - 10 * (1 - a), w, h); g.restore();
+        g.globalAlpha = .92 * a; g.shadowColor = '#000'; g.shadowBlur = 16; g.drawImage(logo, (W - w) / 2, 12 - 10 * (1 - a), w, h); g.restore();
         g.save();
         g.globalAlpha = a * .55;
         for (const d of [-1, 1]) {
           const l = g.createLinearGradient(W / 2 + d * 125, 0, W / 2 + d * 390, 0);
           l.addColorStop(0, '#d9b48a');
-          l.addColorStop(1, 'rgba(217,180,138,0)'); g.fillStyle = l; g.fillRect(d > 0 ? W / 2 + 125 : W / 2 - 390, 98, 265, 1.6);
+          l.addColorStop(1, 'rgba(217,180,138,0)'); g.fillStyle = l; g.fillRect(d > 0 ? W / 2 + 125 : W / 2 - 390, 72, 265, 1.6);
         }
         g.restore();
       }
-      const w = 980 * (1.25 - .25 * K.out(G.t / 24)); wordmark(g, W / 2, 362 - w * .19, w);
-      if (frame % 70 < 48) U.text(g, tx(K.touch ? 'tap_start' : 'press_start'), W / 2, 622, 40, { align: 'center', line: 9 });
+      if (rush) { K.logo.rush(g, rush, W / 2, 110, LOGO); return; }
+      const w = LOGO * (1.25 - .25 * K.out(G.t / 24)); K.logo.draw(g, W / 2, 110 + (LOGO - w) * .3, w, { beat: A.beat() });
+      if (frame % 70 < 48) U.text(g, tx(K.touch ? 'tap_start' : 'press_start'), W / 2, 640, 38, { align: 'center', line: 9 });
       U.text(g, `© 2006 - 2026 Ley del Caos · Deivid21 · v${K.VERSION}`, W / 2, 700, 18, { align: 'center', color: '#a08e84', line: 4, upper: false });
     },
   };
@@ -152,7 +155,7 @@
       scenery(g, K.STAGES[Math.floor(frame / 900) % K.STAGES.length], .5);
       const who = K.roster()[Math.floor(frame / 450) % K.roster().length];
       stand(g, who, 930, 716, -1, frame % 450 > 300 ? ({ guitar: 'rocking', mic: 'winmic', sticks: 'windrum' }[who.look.tool] || 'win') : 'idle', { z: 1.36 });
-      wordmark(g, 330, 26, 590);
+      K.logo.draw(g, 330, 10, 440, { beat: A.beat() });
       menu.draw(g); U.text(g, 'v' + K.VERSION, W - 24, 700, 18, { align: 'right', color: '#8f8078', upper: false });
     },
   };
@@ -472,7 +475,7 @@
     step() { if (G.t > 20 && (N.ok() || N.tap || N.escape || N.any('kick'))) G.go('title'); },
     draw(g) {
       scenery(g, K.stageById('beffect'), .7);
-      wordmark(g, W / 2, 0, 300);
+      K.logo.name(g, W / 2, 8, 272);
       tx('credits_text').forEach(([h, b], i) => {
         U.text(g, h, W / 2, 156 + i * 68, 21, { align: 'center', color: '#ffb43a', line: 5 });
         U.text(g, b, W / 2, 184 + i * 68, 25, { align: 'center', kind: 'plain', upper: false, line: 6, max: 1160 });

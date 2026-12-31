@@ -76,6 +76,7 @@ assets/js/input.js       keyboards, gamepads and the touch pad
 assets/js/combat.js      the fight: moves, meter, rounds, camera and the computer's play
 assets/js/finals.js      the seven Caos Final
 assets/js/hud.js         lettering, bars, meter, announcer and cut-ins
+assets/js/logo.js        the game's logo, and El Caos coming at you when you press start
 assets/js/screens.js     title, menus, choosing, ladder, options, help and endings
 assets/js/game.js        the start: canvas size, loop, installing
 ```
@@ -93,7 +94,8 @@ assets/fighters/         the fighters: a picture with the pieces of each one, an
 _art/                    the scripts that cut the illustrations in pieces (not part of the site)
 assets/img/stages/       the covers made wide (<stage>.webp), what moves in each (<stage>-map.webp) and the floors
 assets/img/icons/        the app's icons
-assets/img/kombat-logo.webp the game's logo
+assets/img/kombat-letters.webp the game's logo: its letters
+assets/img/kombat-face.webp    and its face, with the jaw apart, below
 ```
 
 In a `-map.webp`, red is how near each part is, green is what flows and blue is what glows.
