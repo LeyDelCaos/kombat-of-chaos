@@ -88,7 +88,7 @@ def fingers(v,kind):
         lat=p1-i1; lat=n_(lat-hd*np.dot(lat,hd)); pn=np.cross(hd,lat); a=J('finger3-1'); bend=np.cross(J('finger3-2')-a,J('finger3-3','tail')-a)
         ax=lat*(np.sign(np.dot(bend,lat)) or 1); out=np.cross(ax,hd)                    # curling turns the fingers toward out, the palm's side
         def move(M,n):
-            w=np.zeros(len(v)); 
+            w=np.zeros(len(v));
             for i,x in WT[f'{n}.{s}']: w[i]=x
             return ((np.c_[v0,np.ones(len(v0))]@M.T)[:,:3]-v0)*w[:,None]
         def about(o,R): M=np.eye(4); M[:3,:3]=R; M[:3,3]=o-R@o; return M
@@ -118,14 +118,14 @@ def solve(p,J):
     Rp=rz(-p['lean'])@yaw(yp); Rc=rz(-p['lean']-p['chest'])@yaw(yc); Rs=rz(-p['lean']-p['chest']*.4)@yaw((yc+yp)/2)
     T['pelvis']=(Rp,J['hip'],hip); sp=hip+Rp@(J['spine']-J['hip']); T['spine']=(Rs,J['spine'],sp)
     ch=sp+Rs@(J['chest']-J['spine']); T['chest']=(Rc,J['chest'],ch); nk=ch+Rc@(J['neck']-J['chest'])
-    T['neck']=(rz(-(p['lean']+p['chest'])*.55-p['head'])@yaw(yc*.75+8),J['neck'],nk)
+    T['neck']=(rz(-(p['lean']+p['chest'])*.55-p['head'])@yaw(yc*.36+42),J['neck'],nk)
     e_=np.clip((p['nb']-62)/50,0,1); e_=e_*e_*(3-2*e_)
     for s,a,b,za,zb in (('R','na','nb',.34,.12-.42*e_),('L','fa','fb',-.10,.10)):
         side=1 if s=='R' else -1
         ua,fo=ang(p[a],za),ang(p[b],zb); up0,fo0=J['elbow'+s]-J['arm'+s],J['wrist'+s]-J['elbow'+s]
         # the elbow's hinge: square to both bones; when the arm is straight, the one it would have
         c=np.cross(ua,fo); k=np.linalg.norm(c); de=np.array([0,0,1.]); c=c*(1 if c[2]>=0 else -1) if k>1e-6 else de
-        t=min(1,k/.35); hg=n_(c/max(k,1e-6)*t+de*(1-t)); h0=n_(np.cross(up0,fo0)); h0=h0 
+        t=min(1,k/.35); hg=n_(c/max(k,1e-6)*t+de*(1-t)); h0=n_(np.cross(up0,fo0)); h0=h0
         q0=np.dot(np.cross(up0,fo0),h0)
         # clavicle: goes up with the arm
         lift=np.degrees(np.arccos(np.clip(-ua[1],-1,1))); cl=n_(Rc@(J['arm'+s]-J['clav'+s])); ax=np.cross(cl,ua); m=max(0,lift-45)*.2
